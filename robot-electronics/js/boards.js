@@ -3,6 +3,8 @@
 // Every part is built here from primitives and canvas-drawn silkscreen: no 3D files, no photos.
 import * as THREE from 'three';
 
+// live.html#zaxis (contest view): no maker names or logos on the boards; part numbers stay
+const NOBRAND = typeof location !== 'undefined' && /zaxis/.test(location.hash + location.search);
 const P = 2.54;
 const M = {};
 const once = (key, make) => M[key] || (M[key] = make());
@@ -377,9 +379,11 @@ export function unoStack() {
   const f = new Face(W, D, '#00878f', 3);
   f.traces(40, 11);
   for (const [x, z, r] of HOLES) hole(f, x, z, r);
-  f.text('UNO', ax(42), az(31), 6.2, { weight: 800, spacing: 0.4 });
-  f.text('ARDUINO', ax(42), az(37.5), 2.6, { weight: 800, spacing: 0.35 });
-  f.circle(ax(31), az(34.5), 2.1, { lw: 0.45 }); f.circle(ax(35), az(34.5), 2.1, { lw: 0.45 });
+  if (!NOBRAND) {
+    f.text('UNO', ax(42), az(31), 6.2, { weight: 800, spacing: 0.4 });
+    f.text('ARDUINO', ax(42), az(37.5), 2.6, { weight: 800, spacing: 0.35 });
+    f.circle(ax(31), az(34.5), 2.1, { lw: 0.45 }); f.circle(ax(35), az(34.5), 2.1, { lw: 0.45 });
+  }
   f.text('DIGITAL (PWM~)', ax(47), az(46.6), 1.4);
   f.text('POWER', ax(36.8), az(6.4), 1.4); f.text('ANALOG IN', ax(57), az(6.4), 1.4);
   f.line([[ax(28), az(5.4)], [ax(46.2), az(5.4)]]); f.line([[ax(50), az(5.4)], [ax(64), az(5.4)]]);
@@ -402,7 +406,7 @@ export function unoStack() {
   cyl(uno, 3.15, 0.4, std(0x050505, { roughness: 1 }), ax(-2.3), 1.6 + 6.3, az(7.6), 28, '-x');
   // ATmega328P in its socket
   box(uno, 36.6, 2.8, 9.6, MAT.plastic(), ax(46.99), 1.6, az(15.24));
-  dip(uno, 28, ax(46.99), 1.6 + 2.8, az(15.24), ['ATMEGA328P-PU', 'ATMEL'], { lift: 0.2 });
+  dip(uno, 28, ax(46.99), 1.6 + 2.8, az(15.24), NOBRAND ? ['ATMEGA328P-PU'] : ['ATMEGA328P-PU', 'ATMEL'], { lift: 0.2 });
   // USB chip, crystal, regulator, caps, LEDs, reset, ICSP
   qfn(uno, 5, ax(25.4), 1.6, az(36.5), ['16U2'], Math.PI / 4);
   crystalHC49(uno, ax(21.5), 1.6, az(26.5));
@@ -487,7 +491,7 @@ export function l298n(tag) {
   cyl(chip, 1.6, 0.8, MAT.steel(), 0, 16.0, 2.4, 16, 'z');
   const legPts = []; for (let i = 0; i < 15; i++) legPts.push([-8.4 + i * 1.2, 0, i % 2 ? 1.2 : -0.6]);
   inst(chip, geoBox(0.5, 4.2, 0.4), MAT.tin(), legPts);
-  const mk = mark(chip, ['L298N', 'ST  E8'], 13, 6, 0, 0, 0, { color: 'rgba(205,205,200,.85)', weight: 600 });
+  const mk = mark(chip, NOBRAND ? ['L298N'] : ['L298N', 'ST  E8'], 13, 6, 0, 0, 0, { color: 'rgba(205,205,200,.85)', weight: 600 });
   mk.rotation.x = 0; mk.position.set(0, 9.3, 2.53);
   // terminals: OUT1/OUT2 left, OUT3/OUT4 right (entries face outward), power at the front
   const tl = terminal(g, 2, -17.5, 1.6, -6, -Math.PI / 2, MAT.termBlue());
