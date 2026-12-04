@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FourBar — four-bar linkage analysis and constrained synthesis · 四連桿機構分析與約束合成</title>
+<link rel="stylesheet" href="../style.css">
+<meta property="og:title" content="FourBar: four-bar linkage analysis and constrained synthesis">
+<meta property="og:description" content="A desktop design tool checked against Norton's textbook examples, with a feeder case study: only the constrained synthesis meets the whole specification.">
+<meta property="og:image" content="https://0smallcat0.github.io/mechanical-design-demos/fourbar/media/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg">
+<style> code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 15px; } figure { margin: 18px 0; } figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; } figcaption { color: var(--muted); font-size: 15px; margin-top: 6px; } .wide { overflow-x: auto; } .cmp th, .cmp td { width: auto; } .cmp tr > :first-child { width: 34%; } @media (max-width: 560px) { .cmp { font-size: 14px; } .cmp th, .cmp td { padding-right: 6px; } .cmp tr > :first-child { width: 30%; } } </style>
+</head>
+<body>
+<header>
+  <a href="../">&larr; All demos · 所有作品</a>
+  <h1>FourBar: four-bar linkage analysis and constrained synthesis · 四連桿機構分析與約束合成</h1>
+  <p class="lede">A Windows design tool for planar four-bar linkages: kinematics, inverse dynamics, a motor-driven simulation and path synthesis with the design constraints inside the search. Its numbers are checked against analytic cases and Norton's textbook examples.</p>
+  <video src="demo.mp4" autoplay muted loop playsinline preload="auto" poster="media/hero.jpg"></video>
+  <p style="margin:18px 0 0"><a class="button" href="https://github.com/0Smallcat0/fourbar/raw/main/docs/FourBar-v2-Technical-Report.pdf" style="font-size:19px;padding:14px 28px">Read the technical report (PDF, 9 pages)</a></p>
+  <p><a href="https://github.com/0Smallcat0/fourbar/releases/tag/v2.0.0">Download FourBar v2.0.0 for Windows</a> · <a href="https://github.com/0Smallcat0/fourbar">Source on GitHub</a></p>
+</header>
+
+<main>
+<section>
+  <h2>Case study: a straight-line feeder</h2>
+  <p>Requirement: a straight working stroke of at least 60 mm within 1 mm, full crank rotation, minimum transmission angle 40°, a 0.5 kg payload at 60 rpm, peak input torque ≤ 0.6 N·m, peak joint reaction ≤ 100 N, speed fluctuation ≤ 0.2 under a given motor and flywheel. Three designs were checked against it.</p>
+  <div class="wide">
+  <table class="cmp">
+    <tr><th></th><th>A: Hoeken, scaled</th><th>B: path-only synthesis</th><th>C: constrained synthesis</th></tr>
+    <tr><th>Straight stroke within 1 mm</th><td>60.21 mm</td><td>54.11 mm</td><td>72.49 mm</td></tr>
+    <tr><th>Minimum transmission angle</th><td>23.07°</td><td>2.80°</td><td>40.00°</td></tr>
+    <tr><th>Peak input torque</th><td>0.238 N·m</td><td>1.982 N·m</td><td>0.426 N·m</td></tr>
+    <tr><th>Peak joint reaction</th><td>30.1 N</td><td>460.5 N</td><td>31.4 N</td></tr>
+    <tr><th>Speed fluctuation (flywheel 0.15 kg·m²)</th><td>0.062</td><td>0.259</td><td>0.136</td></tr>
+    <tr><th>All requirements</th><td>fail</td><td>fail</td><td><b>pass</b></td></tr>
+  </table>
+  </div>
+  <p>Only the synthesis that carries the transmission-angle and rotation constraints inside the search meets the whole specification. The classical Hoeken linkage draws a good line but its transmission angle drops to 23°; the path-only design follows the line but nearly locks (2.8°), so its peak input torque is 4.7 times and its peak joint reaction 14.7 times those of design C. Torques and reactions are at a constant 60 rpm; the speed fluctuation comes from the motor-driven simulation.</p>
+  <figure><img src="media/compare.png" alt="FourBar compare window: coupler curves, transmission angle and input torque of feeder designs A, B and C" loading="lazy" width="1296" height="899">
+  <figcaption>The compare window with the three feeder designs. Its last row leaves out the motor simulation, so speed fluctuation shows as not checked there; with the simulation design C passes every requirement.</figcaption></figure>
+</section>
+
+<section>
+  <h2>Verification</h2>
+  <table>
+    <tr><th>Independent cross-checks of design C, 360 crank positions</th><td>13 of 13 pass; largest residual 7×10⁻⁴ of its tolerance</td></tr>
+    <tr><th>Analytic cases (parallelogram linkage, 8 crank angles with and without crank acceleration, 9 quantities each)</th><td>144 of 144 values pass</td></tr>
+    <tr><th>Static input torque against virtual work derived by hand</th><td>16 of 16 values pass</td></tr>
+    <tr><th>Norton, <i>Design of Machinery</i> 6th ed., examples 4-1, 6-7, 7-2, 11-3, 11-4</th><td>28 of 30 printed values within half a unit of the last printed digit; the two exceptions are θ₄ of Ex. 4-1, open and crossed (residuals 0.00512° and 0.00504° against 0.005°), consistent with double rounding in the book</td></tr>
+    <tr><th>Time integration (RK4)</th><td>Observed order 4.0; crank-angle error 2.7×10⁻¹¹ rad at a 4 ms step</td></tr>
+    <tr><th>Synthesis repeatability, seeds 1–20</th><td>20 of 20 return a feasible design; two result groups, RMS path error 0.9466 mm (12 seeds) and 0.9547 mm (8 seeds)</td></tr>
+    <tr><th>Self test</th><td>209 automated checks pass</td></tr>
+  </table>
+  <p>Reproduce with <code>FourBar.exe --bench &lt;folder&gt;</code>, which regenerates every table of the report (<a href="https://github.com/0Smallcat0/fourbar/tree/main/docs/bench">result files</a>). The results are numerically verified; they have not been validated against measurements of a physical linkage.</p>
+  <figure><img src="media/verification.png" alt="FourBar verification window: thirteen cross-checks of feeder design C, each with both values, residual, tolerance and PASS" loading="lazy" width="1496" height="809">
+  <figcaption>The verification window: each check computes the same quantity two independent ways and shows both values, the residual and the tolerance.</figcaption></figure>
+</section>
+
+<section>
+  <details><summary><b>How it works</b></summary>
+  <p><b>Analysis.</b> Position, velocity and acceleration of every link and of the coupler point in closed form, for either assembly branch; Grashof type, rocker range, dead points and the transmission angle over the crank turn, updated while a joint is dragged.</p>
+  <p><b>Inverse dynamics.</b> Link masses (uniform slender bars by default), a payload at the coupler point, external force, load torque and gravity give the input torque, the joint reactions, the shaking force and the shaking moment at a prescribed crank speed.</p>
+  <p><b>Motor simulation.</b> Forward dynamics from rest with a linear DC-motor torque–speed line, a flywheel and viscous friction, integrated by fourth-order Runge–Kutta with a step-doubling check; it reports mean speed, speed fluctuation, steady state and stall.</p>
+  <p><b>Constrained synthesis.</b> Differential evolution followed by Nelder–Mead searches for a linkage whose coupler point follows a drawn or chosen path, with full crank rotation, minimum transmission angle, maximum link ratio, maximum link length and traversal direction inside the search (feasibility-first ranking, fixed random seed).</p>
+  <p><b>Requirements and comparison.</b> Each requirement has a limit, a verdict (pass, fail, not checked) and the method used; several designs can be compared side by side and printed as a four-page engineering report.</p>
+  <p><b>The video.</b> Real application windows: design C turning, a live synthesis run, design B, the comparison, inverse dynamics, the motor simulation, the verification checks and pages of the report. The live run reports 0.78 mm RMS: that window measures 64 equally spaced point pairs after a least-squares similarity fit, cyclic shift and optional reversal. The requirement check of design C measures the path error at 64 matched positions and gives 0.930 mm. The two figures use different measures.</p>
+  <p><b>Scope.</b> Planar four-bar linkages with revolute joints; rigid links, ideal joints and a point-mass payload. No stresses, deflections or vibration; torque, reaction and speed limits are screened after synthesis, not optimised.</p>
+  </details>
+</section>
+
+<section>
+  <h2>Source</h2>
+  <ul>
+    <li><a href="https://github.com/0Smallcat0/fourbar">github.com/0Smallcat0/fourbar</a>: C# / .NET 10 WinForms source, the benchmark runner and the report source</li>
+    <li><a href="https://github.com/0Smallcat0/fourbar/releases/tag/v2.0.0">Release v2.0.0</a>: self-contained Windows build: unzip and run <code>FourBar.exe</code>, no .NET installation needed</li>
+  </ul>
+  <p>Chih-Chun Tsai, Department of Mechanical Engineering, National Cheng Kung University. Started as a course project in Windows Programming, NCKU.</p>
+</section>
+</main>
+</body>
+</html>
