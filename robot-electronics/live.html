@@ -91,7 +91,7 @@
   <h2>Send a command over Bluetooth</h2>
   <div id="pad"></div>
   <details><summary>Link and leg speed</summary>
-  <div class="row" style="margin-top:6px"><label><input type="checkbox" id="repeat" checked> Re-send every 250 ms while held, like the Xbox bridge</label></div>
+  <div class="row" style="margin-top:6px"><label><input type="checkbox" id="repeat" checked> Re-send every 250 ms while held</label></div>
   <p class="hint">Untick it, then hold <kbd>F</kbd>: the firmware stops the legs 500 ms after the last command.</p>
   <div class="row">Leg speed <b id="speeds" style="margin-left:4px"></b><span id="trims" class="row" style="margin:0"></span></div>
   </details>
@@ -125,7 +125,7 @@
   <div id="logwrap"><h2 style="margin-top:0">Serial monitor · 9600 baud</h2><pre id="log"></pre></div>
   <div><h2 style="margin-top:0">Power check</h2><div id="rail"></div></div>
 </div>
-<!-- js/bundle.js is js/app.js bundled (command at its top) so the page also opens straight from disk -->
+<!-- From robot-electronics: npx esbuild@0.28.2 js/app.js --bundle --minify --alias:three=./vendor/three.module.min.js --outfile=js/bundle.js -->
 <script defer src="js/bundle.js"></script>
 </body>
 </html>

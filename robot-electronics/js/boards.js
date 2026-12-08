@@ -2,6 +2,7 @@
 // Each builder returns { group, pins: { name: Vector3 (local) }, spin?: Object3D, led?: Mesh }.
 // Every part is built here from primitives and canvas-drawn silkscreen: no 3D files, no photos.
 import * as THREE from 'three';
+import { displayText } from './display.js';
 
 // live.html#zaxis (contest view): no maker names or logos on the boards; part numbers stay
 const NOBRAND = typeof location !== 'undefined' && /zaxis/.test(location.hash + location.search);
@@ -406,7 +407,7 @@ export function unoStack() {
   cyl(uno, 3.15, 0.4, std(0x050505, { roughness: 1 }), ax(-2.3), 1.6 + 6.3, az(7.6), 28, '-x');
   // ATmega328P in its socket
   box(uno, 36.6, 2.8, 9.6, MAT.plastic(), ax(46.99), 1.6, az(15.24));
-  dip(uno, 28, ax(46.99), 1.6 + 2.8, az(15.24), NOBRAND ? ['ATMEGA328P-PU'] : ['ATMEGA328P-PU', 'ATMEL'], { lift: 0.2 });
+  dip(uno, 28, ax(46.99), 1.6 + 2.8, az(15.24), NOBRAND ? [displayText('ATMEGA328P-PU')] : ['ATMEGA328P-PU', 'ATMEL'], { lift: 0.2 });
   // USB chip, crystal, regulator, caps, LEDs, reset, ICSP
   qfn(uno, 5, ax(25.4), 1.6, az(36.5), ['16U2'], Math.PI / 4);
   crystalHC49(uno, ax(21.5), 1.6, az(26.5));

@@ -2,7 +2,11 @@ import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { unoStack, l298n, hc05, lm2596, bec, servoBus, servo, gearMotor, battery, MAT } from './boards.js';
 import { COMPONENTS, FAULTS, BRINGUP, TUNING, PINS, Firmware, hardware, pinLevel, railCheck, wiresFor } from './net.js';
+import { contestView, displayText } from './display.js';
 
+addEventListener('hashchange', () => {
+  if ((location.hash === '#zaxis') !== contestView) location.reload();
+});
 const qs = new URLSearchParams(location.search);
 let simNow = 0;
 const clockNow = () => (FILM ? simNow : performance.now());
@@ -223,7 +227,7 @@ function buildWires() {
         const tip = new THREE.Mesh(TIP, TIP_MAT); tip.position.copy(P); wireGroup.add(tip); plug.push(tip);
       }
     }
-    wires.push({ w, a, b, kind, text, curve, mesh, mat, color, rail: railOf(w), plug, fault: /^fault:/.test(tag || '') });
+    wires.push({ w, a, b, kind, text: displayText(text), curve, mesh, mat, color, rail: railOf(w), plug, fault: /^fault:/.test(tag || '') });
   });
 }
 buildWires();
@@ -232,7 +236,7 @@ buildWires();
 const labelsEl = document.getElementById('labels');
 const LABEL_OFFSET = { shield: 32, hc05: 10, l1: 34, l2: 34, mWL: 30, mWR: 30, mRot: 30, mLift: 30, sv1: 36, sv2: 36, sv3: 36, sv4: 36, bus: 14, bec: 16, buck: 18, batA: 28, batB: 28 };
 const PART_LIST = ['shield', 'hc05', 'l1', 'l2', 'mWL', 'mWR', 'mRot', 'mLift', 'sv1', 'sv2', 'sv3', 'sv4', 'bus', 'bec', 'buck', 'batA', 'batB'];
-const partName = id => (id === 'shield' ? 'Uno + Sensor Shield V5' : COMPONENTS[id].name);
+const partName = id => displayText(id === 'shield' ? 'Uno + Sensor Shield V5' : COMPONENTS[id].name);
 const labelEls = {};
 for (const id of Object.keys(LABEL_OFFSET)) {
   const el = document.createElement('div'); el.className = 'lbl'; el.textContent = `${PART_LIST.indexOf(id) + 1} · ${partName(id)}`;
@@ -290,6 +294,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => release(e.key.toUpperCase()));
 const repeatBox = document.getElementById('repeat');
+repeatBox.nextSibling.appendData(displayText(', like the Xbox bridge'));
 repeatBox.onchange = () => { repeat = repeatBox.checked; };
 
 // ---------------------------------------------------------------- UI: pin table
@@ -326,7 +331,7 @@ const logEl = document.getElementById('log');
 let logDirty = true, logShown = 0;
 function updateLog() {
   if (!logDirty && logShown === fw.log.length) return;
-  logEl.textContent = fw.log.slice(-60).join('\n'); logEl.parentElement.scrollTop = logEl.parentElement.scrollHeight; logDirty = false; logShown = fw.log.length;
+  logEl.textContent = fw.log.slice(-60).map(displayText).join('\n'); logEl.parentElement.scrollTop = logEl.parentElement.scrollHeight; logDirty = false; logShown = fw.log.length;
 }
 
 // ---------------------------------------------------------------- selection & views
@@ -342,7 +347,7 @@ function select(id, quiet) {
   if (!selected) { info.innerHTML = '<span class="hint">Click a board, module or wire to see what it does and where it connects.</span>'; return; }
   const ids = selected === 'shield' ? ['uno', 'shield'] : [selected];
   const rows = wires.filter(w => ids.some(i => w.a.startsWith(i + '.') || w.b.startsWith(i + '.')));
-  info.innerHTML = ids.map(i => `<b>${COMPONENTS[i].name}</b><p>${COMPONENTS[i].role}</p>`).join('') +
+  info.innerHTML = ids.map(i => `<b>${displayText(COMPONENTS[i].name)}</b><p>${displayText(COMPONENTS[i].role)}</p>`).join('') +
     `<table class="conn">${rows.map(w => `<tr><td>${w.a.replace(/^(\w+)\./, (m, p) => short(p))}</td><td>→</td><td>${w.b.replace(/^(\w+)\./, (m, p) => short(p))}</td></tr>`).join('')}</table>`;
 }
 // fly the camera to a part, keeping roughly the current viewing angle
@@ -361,7 +366,7 @@ PART_LIST.forEach((id, k) => {
   li.onmouseenter = () => { hoverId = id; }; li.onmouseleave = () => { hoverId = null; };
   partsEl.appendChild(li);
 });
-function short(id) { return ({ shield: '', uno: 'Uno ', hc05: 'HC-05 ', l1: 'L298N#1 ', l2: 'L298N#2 ', bus: 'block ', bec: 'BEC ', buck: 'LM2596 ', batA: 'Batt A ', batB: 'Batt B ', mWL: 'L leg ', mWR: 'R leg ', mRot: 'Rot ', mLift: 'Lift ', sv1: 'Slide L ', sv2: 'Slide R ', sv3: 'Claw ', sv4: 'Gate ' })[id] ?? id + ' '; }
+function short(id) { return ({ shield: '', uno: displayText('Uno '), hc05: 'HC-05 ', l1: 'L298N#1 ', l2: 'L298N#2 ', bus: 'block ', bec: 'BEC ', buck: 'LM2596 ', batA: 'Batt A ', batB: 'Batt B ', mWL: 'L leg ', mWR: 'R leg ', mRot: 'Rot ', mLift: 'Lift ', sv1: 'Slide L ', sv2: 'Slide R ', sv3: 'Claw ', sv4: 'Gate ' })[id] ?? id + ' '; }
 function highlightPin(p) { pinFocus = pinFocus === p ? null : p; selected = null; }
 
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { stopTour(); setView(b.dataset.view); });
@@ -380,7 +385,7 @@ function setStep(i) {
   step = Math.max(0, Math.min(BRINGUP.length - 1, i)); viewMode = 'step';
   document.querySelectorAll('[data-view]').forEach(x => x.classList.remove('on'));
   const s = BRINGUP[step];
-  stepbox.innerHTML = `<b>${step + 1} / ${BRINGUP.length} · ${s.t}</b><p>${s.s}</p>${s.try ? `<p class="hint">Try <kbd>${s.try}</kbd>.</p>` : ''}`;
+  stepbox.innerHTML = `<b>${step + 1} / ${BRINGUP.length} · ${displayText(s.t)}</b><p>${displayText(s.s)}</p>${s.try ? `<p class="hint">Try <kbd>${s.try}</kbd>.</p>` : ''}`;
 }
 document.getElementById('stepPrev').onclick = () => setStep(step < 0 ? 0 : step - 1);
 document.getElementById('stepNext').onclick = () => setStep(step + 1);
@@ -389,7 +394,7 @@ document.getElementById('stepNext').onclick = () => setStep(step + 1);
 const faultBox = document.getElementById('faults');
 for (const [k, f] of Object.entries(FAULTS)) {
   const l = document.createElement('label'); l.className = 'fault';
-  l.innerHTML = `<input type="checkbox" data-f="${k}"> ${f.label}`; faultBox.appendChild(l);
+  l.innerHTML = `<input type="checkbox" data-f="${k}"> ${displayText(f.label)}`; faultBox.appendChild(l);
 }
 faultBox.querySelectorAll('input').forEach(i => i.onchange = () => { stopTour(); setFault(i.dataset.f, i.checked); });
 function setFault(k, on) {
@@ -405,9 +410,9 @@ function setFault(k, on) {
 }
 function updateRail() {
   const r = railCheck(faults);
-  const on = Object.entries(faults).filter(([, v]) => v).map(([k]) => FAULTS[k].effect);
+  const on = Object.entries(faults).filter(([, v]) => v).map(([k]) => displayText(FAULTS[k].effect));
   document.getElementById('rail').innerHTML = (r.problems.length
-    ? `<span class="bad">Rail check: ${r.problems.length} problem${r.problems.length > 1 ? 's' : ''}</span><br>${r.problems.join('<br>')}`
+    ? `<span class="bad">Rail check: ${r.problems.length} problem${r.problems.length > 1 ? 's' : ''}</span><br>${r.problems.map(displayText).join('<br>')}`
     : `<span class="ok">Rail check passed</span>: ${r.wires} wires, motor / logic / servo rails kept apart, one common ground.`) +
     (on.length ? `<p>${on.join('<br>')}</p>` : '');
 }
@@ -426,7 +431,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (!hit) { selected = null; select(null, true); return; }
   if (hit.object.userData.wire !== undefined && hit.object.userData.part === undefined) {
     const w = wires[hit.object.userData.wire]; selected = null; pinFocus = null;
-    info.innerHTML = `<b>${w.text}</b><p>${w.a} → ${w.b}</p>`; wireFocus = w; return;
+    info.innerHTML = `<b>${w.text}</b><p>${displayText(w.a)} → ${displayText(w.b)}</p>`; wireFocus = w; return;
   }
   select(hit.object.userData.part);
 });
@@ -479,8 +484,8 @@ function tourStep(now) {
     if (tour.i >= TOUR.length) { if (FILM) { window.__filmDone = true; tour = null; } else { tour = null; tourEl.innerHTML = '<b>TOUR</b><u>Replay the tour</u>'; } return; }
     tour.t0 = now; tour.from = [camera.position.clone(), controls.target.clone()];
     const s = TOUR[tour.i];
-    tourEl.innerHTML = `<b>${tour.i + 1} / ${TOUR.length}</b><span>click anywhere to take over</span><u>${s.t}</u>`;
-    cap.querySelector('.t').textContent = s.t; cap.querySelector('.s').textContent = s.s;
+    tourEl.innerHTML = `<b>${tour.i + 1} / ${TOUR.length}</b><span>click anywhere to take over</span><u>${displayText(s.t)}</u>`;
+    cap.querySelector('.t').textContent = displayText(s.t); cap.querySelector('.s').textContent = displayText(s.s);
     s.act && s.act();
   }
   const s = TOUR[tour.i];
