@@ -109,6 +109,42 @@ The pick-up robot's electronics, wired as in its wiring plan, every board genera
 
 ---
 
+## 6-DOF arm: IK and motion planning · 六軸手臂逆運動學與路徑規劃
+
+[![Six-axis arm planning a path over a wall, with the planned route drawn as dots](robot-arm-planning/media/card.jpg)](https://0smallcat0.github.io/mechanical-design-demos/robot-arm-planning/)
+
+**▶ [Open the page · 打開頁面](https://0smallcat0.github.io/mechanical-design-demos/robot-arm-planning/)**
+
+Drag a target and the arm solves inverse kinematics live; ask for a move and it plans a collision-free path over a wall.
+
+拖動目標，手臂即時解逆運動學；要求移動時，規劃一條越過牆的無碰撞路徑。
+
+---
+
+## Warehouse robot: localize, plan, follow · 倉儲機器人定位與路徑規劃
+
+[![Simulated warehouse robot with its lidar rays and a yellow particle cloud](mobile-robot-localization/media/card.jpg)](https://0smallcat0.github.io/mechanical-design-demos/mobile-robot-localization/)
+
+**▶ [Open the page · 打開頁面](https://0smallcat0.github.io/mechanical-design-demos/mobile-robot-localization/)**
+
+A simulated delivery robot with only wheel odometry and a 2D lidar: a particle filter finds where it is, A* plans, pure pursuit drives. In 200 random runs it localized from scratch every time (median 7.9 s) and recovered from a kidnap in 191.
+
+只靠輪速里程計與 2D 光達：粒子濾波定位、A* 規劃、Pure Pursuit 循跡。200 次隨機模擬中，從零定位全部成功，被搬走後重新定位成功 191 次。
+
+---
+
+## Inverted pendulum: PD+cart vs LQR vs RL · 倒單擺控制器比較
+
+[![Three inverted-pendulum panels side by side: PD+cart and RL have fallen, LQR is balancing](inverted-pendulum-control/media/card.jpg)](https://0smallcat0.github.io/mechanical-design-demos/inverted-pendulum-control/)
+
+**▶ [Open the page · 打開頁面](https://0smallcat0.github.io/mechanical-design-demos/inverted-pendulum-control/)**
+
+One cart-pole, three controllers, run side by side in your browser: push them, change the pole, and replay hard cases where only some of them hold.
+
+同一台倒單擺，三種控制器並排比較。
+
+---
+
 ## Web 3D example · 網頁互動 3D 範例
 
 Another interactive 3D page, in its own project: [Interactive 3D room: arrange furniture and walk through](https://0smallcat0.github.io/interactive-3d-room/) (drag, rotate and open furniture in the browser).
