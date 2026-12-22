@@ -74,7 +74,7 @@ const LABELS = {
   overview: (on, s) => [
     ['Eight-legged pick-up robot', 'Jansen linkage, 4 legs a side', on(knee(s, 2)), {side: 'right', row: 'bottom'}], // clear of the tray
     ['Three-axis arm', 'lead-screw lift, turntable, rack', on([G.axis[0], 0.66, 0]), {row: 'top'}],
-    ['EV3 transport robot', 'one light sensor, one ultrasonic', on([0.02, 0.13, 0], 'ev3'), {row: 'bottom'}],
+    ['EV3 transport robot', 'one light sensor, one ultrasonic', on([0.02, 0.13, 0], 'ev3'), {row: 'top'}],
   ],
   gripper: (on, s) => [['Geared gripper', '360° servo A4, jaws mirror each other', on([clawLocal(s)[0], s.lift - G.hangDrop - 0.01, clawLocal(s)[2]])]],
   electronics: (on) => [
@@ -84,8 +84,8 @@ const LABELS = {
     ['HC-05 Bluetooth', '9600 baud', on([0.085, G.deck1 + 0.012, 0.065])],
   ],
   arm: (on, s) => [
-    ['Lead-screw lift', 'motor on D11', on([G.axis[0], Math.min(s.lift + 0.06, 0.7), 0])],
-    ['Turntable', 'motor on D3', on([G.axis[0] + 0.05, G.deck2 + 0.03, 0.05])],
+    ['Lead-screw lift', 'motor on D11', on([G.axis[0], Math.min(s.lift + 0.06, 0.7), 0]), {row: 'top'}],
+    ['Turntable', 'motor on D3', on([G.axis[0] + G.turnR * 0.67, G.deck2 + 0.03, -G.turnR * 0.74]), {row: 'top'}], // the rim on the right of the mast
   ],
   box: (on) => [
     ['Sloped buffer box', 'floor tilted 18° (est.) to the gate', on([G.box.x1, G.box.yHi, (G.box.z0 + G.box.z1) / 2])],
@@ -301,7 +301,7 @@ const log = $('#log');
 const chain = $('#chain');
 const timers = ['F', 'A', 'U', 'E', 'O', 'G'].map((ch) => keys.get(ch).parentElement.querySelector('i')); // in the firmware's group order
 const NUT = {0: 'on the tray', 1: 'held by the gripper', 2: 'falling', 3: 'in the buffer box', 4: 'sliding past the gate', 5: 'on the EV3 tray', 6: 'on the platform', 7: 'on the floor', 8: 'on the deck'};
-const NEXT = ['grip it: C locks the jaws', 'over the box: O opens the jaws', 'walk to the EV3, open the gate', "press the EV3's button", 'done'];
+const NEXT = ['over the nut, lowered: C locks the jaws', 'over the box: O opens the jaws', 'walk to the EV3, open the gate', "press the EV3's button", 'done'];
 const EV3 = ['waiting for its button', 'following the line', 'at the platform, unloading', 'following the line back', 'back at its start'];
 const UNDER = {board: 'the floor', box: 'the buffer box', deck: 'the deck', tray: 'the tray', rim: 'the tray rim', block: 'the platform', ev3: 'the EV3 tray', button: "the EV3's button", nut: 'a nut'};
 const mm = (m) => `${Math.round(m * 1000)} mm`;
