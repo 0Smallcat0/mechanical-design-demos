@@ -22,7 +22,7 @@ button { font: inherit; color: inherit; }
 #view > canvas:focus-visible { outline-offset: -3px; }
 .labels, .labels svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
 .labels polyline { fill: none; stroke: #6e6e73; stroke-width: 1; }
-.labels circle { fill: #1d1d1f; }
+.labels circle { fill: #1d1d1f; stroke: #fff; stroke-width: 1.5; }
 .label { position: absolute; left: 0; top: 0; width: max-content; max-width: 250px; padding: 1px 6px 2px; margin: -1px 0 0 -6px; border-radius: 6px; background: rgba(249, 249, 251, .92); font-size: 14px; line-height: 1.35; }
 .label b { font-weight: 600; display: block; }
 .label small { display: block; font-size: 13px; color: #55555a; }

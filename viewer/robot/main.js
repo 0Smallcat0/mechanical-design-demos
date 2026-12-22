@@ -6,7 +6,7 @@ import {clamp, toward} from '../ease.js';
 import {$, $$, choice, createLabels, createTour, everyFrame, handle, put, shortcuts, start, still, toggle, withWebGL} from '../frame.js';
 import {createStage} from '../stage.js';
 import {createCell, DT, TRIP} from './cell.js';
-import {clawLocal, CR, EV, G, jawGap, LEGS, legAt, LS, STRIDE, tipDrop, toWorld, YC} from './kin.js';
+import {BLOCK, clawLocal, CR, EV, G, jawGap, LEGS, legAt, LS, STRIDE, tipDrop, toWorld, YC} from './kin.js';
 import {buildCell} from './robot.js';
 import {HELD, LENGTH, LOOK, SAY} from './tour.js';
 import {supportAt} from './world.js';
@@ -31,10 +31,18 @@ const cell = createCell({
 
 // ------------------------------------------------------------ views (m, degrees); they follow the two robots
 const VIEWS = {
+  // from the tray, left of the robot at the start, to the platform on the right, and back a little while the EV3 is nearer
   overview: (s) => {
     const az = 44;
-    const apart = Math.abs((s.ex - s.x) * Math.cos((az * Math.PI) / 180) - (s.ez - s.z) * Math.sin((az * Math.PI) / 180));
-    return {x: (s.x + s.ex) / 2, y: 0.31, z: (s.z + s.ez) / 2, az, el: 13, w: 0.75 + apart, h: 1.06};
+    const [c, n] = [Math.cos((az * Math.PI) / 180), Math.sin((az * Math.PI) / 180)];
+    const [bx, bz] = [(BLOCK.x0 + BLOCK.x1) / 2, (BLOCK.z0 + BLOCK.z1) / 2];
+    const across = (x, z) => x * c - z * n; // to the right on the screen
+    const near = Math.max(0, (s.ex - bx) * n + (s.ez - bz) * c); // the EV3 in front of the platform
+    const [robot, platform] = [across(s.x, s.z), across(bx, bz)];
+    const left = Math.min(robot, platform) - 0.45;
+    const right = Math.max(robot, platform + 0.2, across(s.ex, s.ez) + 0.17);
+    const aside = (left + right) / 2 - (robot + platform) / 2;
+    return {x: (s.x + bx) / 2 + aside * c, y: 0.27 - 0.15 * near, z: (s.z + bz) / 2 - aside * n, az, el: 13, w: right - left, h: 1.2 + 0.45 * near};
   },
   gripper: (s) => ({x: s.sx + 0.01, y: 0.2, z: 0.2, az: 56, el: 13, w: 0.52, h: 0.34}),
   electronics: (s) => ({x: s.x - 0.01, y: 0.22, z: s.z, az: 152, el: 36, w: 0.5, h: 0.36}),
@@ -51,22 +59,22 @@ const VIEWS = {
 function goal(view, {s, size: [W]}) {
   const narrow = W < 620;
   const at = {...VIEWS[view](s), px: narrow ? 8 : 120, py: narrow ? 34 : 14};
-  if (narrow && view === 'overview') at.y -= 0.1; // room for the lower row of names
+  if (narrow && view === 'overview') at.y -= 0.05; // room for the lower row of names
   return at;
 }
 
 // ------------------------------------------------------------ labels: points on the parts
-/** The joint between the rear outer leg's two triangles on the left side. */
-const knee = (s) => {
-  const [u, v] = legAt(LEGS[0], s.phiL).E;
-  return [LEGS[0].u0 + u * LS, YC + v * LS, -G.plateZ - 0.02];
+/** The joint between an outer leg's two triangles on the left side: the rear leg (0) or the front one (2). */
+const knee = (s, leg = 0) => {
+  const [u, v] = legAt(LEGS[leg], s.phiL).E;
+  return [LEGS[leg].u0 + u * LS, YC + v * LS, -G.plateZ - 0.02];
 };
 const boxMid = (G.box.x0 + G.box.x1) / 2;
 const LABELS = {
-  overview: (on) => [
-    ['Eight-legged pick-up robot', 'Jansen linkage, 4 legs a side', on([-0.1, YC + 0.02, G.plateZ])],
-    ['Three-axis arm', 'lead-screw lift, turntable, rack', on([G.axis[0], 0.66, 0])],
-    ['EV3 transport robot', 'one light sensor, one ultrasonic', on([0.02, 0.13, 0], 'ev3')],
+  overview: (on, s) => [
+    ['Eight-legged pick-up robot', 'Jansen linkage, 4 legs a side', on(knee(s, 2)), {side: 'right', row: 'bottom'}], // clear of the tray
+    ['Three-axis arm', 'lead-screw lift, turntable, rack', on([G.axis[0], 0.66, 0]), {row: 'top'}],
+    ['EV3 transport robot', 'one light sensor, one ultrasonic', on([0.02, 0.13, 0], 'ev3'), {row: 'bottom'}],
   ],
   gripper: (on, s) => [['Geared gripper', '360° servo A4, jaws mirror each other', on([clawLocal(s)[0], s.lift - G.hangDrop - 0.01, clawLocal(s)[2]])]],
   electronics: (on) => [
@@ -93,7 +101,7 @@ const LABELS = {
 };
 function labels(s) {
   const on = (p, robot) => toWorld(robot === 'ev3' ? {x: s.ex, z: s.ez, yaw: s.eh} : s, p);
-  return LABELS[st.view](on, s).map(([name, sub, at]) => ({id: st.view + name, name, sub, at}));
+  return LABELS[st.view](on, s).map(([name, sub, at, place]) => ({id: st.view + name, name, sub, at, ...place}));
 }
 
 // ------------------------------------------------------------ the 3D view

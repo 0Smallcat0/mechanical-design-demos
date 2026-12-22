@@ -13,8 +13,6 @@ The pages and images in `samples/` are made from the public CAD of other makers,
 
 `harmonic-drive/anatomy.html` follows the isometric interactive SVG approach of [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) (MIT). No code was copied; the page is written from scratch.
 
-The films `cd11-cycloid-reducer/tour.mp4`, `harmonic-drive/tour.mp4` and `walking-pick-robot/tour.mp4` were recorded with an earlier version of these pages, built with the teardown kit by elvarofficial (MIT, based on [whaleyxbt/claude-motion](https://github.com/whaleyxbt/claude-motion)).
-
 ```
 The MIT License
 

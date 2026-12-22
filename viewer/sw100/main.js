@@ -43,7 +43,7 @@ function labels() {
   }
   if (st.ex > 0.02) return null;
   if (st.section && st.view !== 'face') return label4({cs: [0, 32, 5], fs: [0, D.R_WALL - 0.3, 26], wg: [0, -14, 5], sh: [0, 0, -22]}, '');
-  if (st.view === 'overview' && !st.section) return label4({cs: [24, 26, 0], fs: [-19, -15, 0], wg: [-14, 5, D.Z_B0], sh: [0, P.shaft_d / 2, -24]}, '');
+  if (st.view === 'overview' && !st.section) return label4({cs: [24, 26, 0], fs: [-0.57 * D.R_WALL, 0.82 * D.R_WALL, 32], wg: [-14, 5, D.Z_B0], sh: [0, P.shaft_d / 2, -24]}, '');
   return null;
 }
 
@@ -124,12 +124,14 @@ shortcuts({
 // ------------------------------------------------------------ drawings in the data column
 const css = (name) => `var(--${name})`;
 const RAD = Math.PI / 180;
-/** the rim as an ellipse (drawn far too oval) with its major axis, seen from the input end like the Face view */
+/** the rim as an ellipse, its deflection drawn OVAL times too large, with its major axis, seen from the input end like the Face view */
+const OVAL = 12;
 const wave = (() => {
   const g = $('#wave');
-  add(g, 'circle', {cx: 186, cy: 92, r: 72, fill: 'none', stroke: css('line'), 'stroke-width': 1.5});
+  add(g, 'circle', {cx: 186, cy: 92, r: 72, fill: 'none', stroke: css('muted'), 'stroke-width': 1.5, 'stroke-dasharray': '4 4'});
   const rim = add(g, 'g');
-  add(rim, 'path', {d: pathOf(Array.from({length: 120}, (_, i) => [72 * (1 + 0.12 * Math.cos((4 * Math.PI * i) / 120)) * Math.cos((2 * Math.PI * i) / 120), 72 * (1 + 0.12 * Math.cos((4 * Math.PI * i) / 120)) * Math.sin((2 * Math.PI * i) / 120)]), true), fill: 'none', stroke: css('fg'), 'stroke-width': 2});
+  const more = (OVAL * D.W0) / ((D.RF + D.R_FS_IN) / 2);
+  add(rim, 'path', {d: pathOf(Array.from({length: 120}, (_, i) => [72 * (1 + more * Math.cos((4 * Math.PI * i) / 120)) * Math.cos((2 * Math.PI * i) / 120), 72 * (1 + more * Math.cos((4 * Math.PI * i) / 120)) * Math.sin((2 * Math.PI * i) / 120)]), true), fill: 'none', stroke: css('fg'), 'stroke-width': 2});
   add(rim, 'line', {x1: -84, x2: 84, stroke: css('hot'), 'stroke-width': 1.5});
   for (const cx of [-81, 81]) add(rim, 'circle', {cx, r: 4.5, fill: css('hot')});
   return (deg) => set(rim, {transform: `translate(186 92) rotate(${deg.toFixed(2)})`});

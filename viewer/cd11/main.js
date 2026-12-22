@@ -48,7 +48,7 @@ function labels() {
     const top = P.housing_od / 2 - 6;
     return [
       part('x1', 'Input cover', 'A6061-T6', [0, top, S.Z_RING0 - S.COVER_T - 78], 'top'),
-      part('x2', 'Eccentric shaft', `Ø${S.SHAFT_D}, cams Ø${2 * S.CAM_R} at ±${e} mm`, [0, 3, S.Z_FLANGE + P.output_flange_t - 2], 'top'),
+      part('x2', 'Eccentric shaft', `Ø${S.SHAFT_D}, cams Ø${2 * S.CAM_R} at ±${e} mm`, [0, 0, st.cut === 'section' ? -12 : 7], 'top'), // where the housing leaves it in sight
       part('x3', 'Disc A', `${Z} lobes, AISI 52100`, [p.cA[0] + 36, p.cA[1] - 14, -38 + T], 'bottom'),
       part('x4', 'Pin housing', `${N} ring pins Ø${2 * r}`, [0, -P.housing_od / 2, mid], 'bottom'),
       part('x5', 'Disc B', `180° phase, profile +${(180 / Z).toFixed(1)}°`, [p.cB[0], p.cB[1] - 34, 36 + S.Z_DISC2 + T / 2], 'bottom'),
@@ -234,13 +234,13 @@ const dials = (() => {
     }
     const hand = add(g, 'line', {x1: cx, y1: 46, stroke: color, 'stroke-width': 3, 'stroke-linecap': 'round'});
     add(g, 'circle', {cx, cy: 46, r: 4, fill: color});
-    return (deg) => set(hand, {x2: cx - 33 * Math.cos(deg * RAD), y2: 46 - 33 * Math.sin(deg * RAD)});
+    return (turns) => set(hand, {x2: cx + 33 * Math.sin(360 * turns * RAD), y2: 46 - 33 * Math.cos(360 * turns * RAD)}); // 0 is at the top
   };
   const input = dial(46, 12, css('fg'), 'Input');
   const output = dial(160, Z, css('hot'), 'Output');
-  return (th, out) => {
-    input(th);
-    output(out);
+  return (turns) => {
+    input(turns);
+    output(-turns / Z);
   };
 })();
 
@@ -345,7 +345,7 @@ function numbers() {
   const F = outPinLoads(th, tin);
   const turns = (th - st.th0) / 360;
   bars(L);
-  dials(th, p.flange);
+  dials(turns);
   outPins(F, p.flange);
   centres(th);
   put('tin', tin.toFixed(2));

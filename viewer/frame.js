@@ -174,7 +174,7 @@ export function createLabels(layer, stage) {
     }
   };
 
-  /** list: [{id, name, sub, at: [x, y, z], row}] in world units, or null for none; rows: labels above and below */
+  /** list: [{id, name, sub, at: [x, y, z], row, side}] in world units, or null for none; side and row fix a label's place; rows: labels above and below */
   return (list, dt, rows = false) => {
     const [W, H] = stage.size;
     const narrow = W < 620;
@@ -194,6 +194,7 @@ export function createLabels(layer, stage) {
       L.px = at[0];
       L.py = at[1];
       L.row = c.row;
+      L.fixed = c.side;
       live.push(L);
     }
     const k = 1 - Math.exp(-dt * 9);
@@ -215,7 +216,7 @@ export function createLabels(layer, stage) {
       for (const L of live) {
         // a label changes margin only once its point is clearly on the other side
         const right = L.px > W / 2 + (L.side === 'left' ? 40 : L.side === 'right' ? -40 : 0);
-        L.side = right ? 'right' : 'left';
+        L.side = L.fixed ?? (right ? 'right' : 'left');
       }
       for (const side of ['left', 'right']) {
         const col = live.filter((L) => L.side === side).sort((a, b) => a.py - b.py);
