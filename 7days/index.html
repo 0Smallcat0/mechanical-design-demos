@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>7 天，每天少滑 30 分鐘</title>
+<meta property="og:title" content="7 天，每天少滑 30 分鐘 / 7 days, 30 minutes less">
+<meta property="og:description" content="成大課程專題。挑一個最常滑的 App，今天填一次，第 7 天再填一次。NCKU course project.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://0smallcat0.github.io/mechanical-design-demos/7days/">
+<style>
+:root{--ink:#1d2a26;--mute:#5b6964;--line:#cfd8d3;--bg:#f4f6f1;--card:#fff;--go:#0b6b4f;--go-ink:#fff;--mark:#ffe08a;--bad:#a5301c}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 18px 56px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--mute);font-size:15px}
+.top button{font:inherit;font-size:15px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:6px;padding:7px 12px;min-height:44px;cursor:pointer}
+h1{font-size:33px;line-height:1.25;margin:22px 0 16px;letter-spacing:0;font-weight:800}
+h1 b{background:linear-gradient(transparent 62%,var(--mark) 62%)}
+ol.plan{list-style:none;margin:0 0 18px;padding:0;counter-reset:n}
+ol.plan li{counter-increment:n;padding:9px 0 9px 38px;position:relative;border-top:1px solid var(--line)}
+ol.plan li:last-child{border-bottom:1px solid var(--line)}
+ol.plan li::before{content:counter(n);position:absolute;left:6px;top:8px;font-weight:800;color:var(--go);font-size:19px}
+.when{margin:0 0 26px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:2px solid var(--ink)}
+.tabs button{font:inherit;font-weight:700;padding:12px 6px;background:none;border:0;color:var(--mute);cursor:pointer;min-height:48px;border-radius:8px 8px 0 0}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+section{background:var(--card);padding:20px 16px 22px;border-radius:0 0 10px 10px}
+fieldset{border:0;margin:0 0 22px;padding:0;min-width:0}
+legend,label.q{display:block;font-weight:700;margin:0 0 8px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{cursor:pointer;display:block}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:block;border:1px solid var(--line);border-radius:8px;padding:9px 13px;min-height:44px}
+.chips input:checked+span{background:var(--go);border-color:var(--go);color:var(--go-ink);font-weight:700}
+.chips input:focus-visible+span,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #e6a700;outline-offset:2px}
+input[type=text],input[type=number],textarea{font:inherit;width:100%;border:1px solid #9aa8a2;border-radius:8px;padding:10px 12px;background:#fff;color:inherit;min-height:48px}
+input:focus,textarea:focus{outline:3px solid #e6a700;outline-offset:0}
+textarea{min-height:84px;resize:vertical;display:block}
+.num{display:flex;align-items:center;gap:10px}
+.num input{width:120px;flex:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.two input{width:100%}
+.hint{color:var(--mute);font-size:15px;margin:6px 0 0}
+details{margin:8px 0 0;font-size:16px}
+summary{cursor:pointer;color:var(--go);font-weight:700;min-height:44px;display:flex;align-items:center}
+summary::before{content:"+";width:20px;font-weight:800}
+details[open] summary::before{content:"–"}
+details p{margin:0 0 10px}
+.check{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.check input{width:24px;height:24px;flex:none;margin:2px 0 0;accent-color:var(--go)}
+.msg{border-left:4px solid var(--mark);padding:4px 0 4px 12px;margin:0 0 16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
+.go{font:inherit;font-weight:800;font-size:18px;width:100%;min-height:54px;border:0;border-radius:10px;background:var(--go);color:var(--go-ink);cursor:pointer}
+.alt{display:flex;gap:10px;margin-top:10px}
+.alt button{font:inherit;flex:1;min-height:48px;border:1px solid var(--go);color:var(--go);background:#fff;border-radius:10px;cursor:pointer;font-weight:700}
+.err{color:var(--bad);font-weight:700;margin:0 0 10px;min-height:0}
+.err:empty{display:none}
+.foot{color:var(--mute);font-size:15px;margin:22px 2px 0}
+[hidden]{display:none!important}
+@media (max-width:350px){h1{font-size:28px}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><span data-t="course"></span><button id="lang" type="button"></button></div>
+<h1 data-h="title"></h1>
+<ol class="plan"><li data-t="p1"></li><li data-t="p2"></li><li data-t="p3"></li></ol>
+<p class="when" data-h="when"></p>
+
+<div class="tabs" role="tablist">
+<button type="button" role="tab" id="tabA" aria-controls="A" data-t="tabA"></button>
+<button type="button" role="tab" id="tabB" aria-controls="B" data-t="tabB"></button>
+</div>
+
+<section id="A" role="tabpanel" aria-labelledby="tabA">
+<fieldset><legend data-t="qApp"></legend><div class="chips" id="appsA"></div>
+<input type="text" id="otherA" hidden maxlength="30"></fieldset>
+<fieldset><label class="q" for="before" data-t="qBefore"></label>
+<div class="num"><input type="number" id="before" inputmode="numeric" min="1" max="1440"><span data-t="min"></span></div>
+<details><summary data-t="where"></summary><p data-h="ios"></p><p data-h="android"></p></details></fieldset>
+<fieldset><label class="check"><input type="checkbox" id="agree"><span data-t="agree"></span></label></fieldset>
+<p class="hint" data-t="preview"></p>
+<div class="msg" id="msgA"></div>
+<p class="err" id="errA" role="alert"></p>
+<button class="go" type="button" id="lineA" data-t="line"></button>
+<div class="alt"><button type="button" id="copyA" data-t="copy"></button><button type="button" id="shareA" data-t="share"></button></div>
+<details><summary data-t="limit"></summary><p data-h="limitBody"></p></details>
+</section>
+
+<section id="B" role="tabpanel" aria-labelledby="tabB" hidden>
+<fieldset><legend data-t="qAppB"></legend><div class="chips" id="appsB"></div>
+<input type="text" id="otherB" hidden maxlength="30"></fieldset>
+<fieldset class="two">
+<div><label class="q" for="before2" data-t="qB1"></label><input type="number" id="before2" inputmode="numeric" min="1" max="1440"></div>
+<div><label class="q" for="after" data-t="qB2"></label><input type="number" id="after" inputmode="numeric" min="0" max="1440"></div>
+<div style="grid-column:1/-1"><p class="hint" data-t="unit"></p><details><summary data-t="where"></summary><p data-h="ios"></p><p data-h="android"></p></details></div>
+</fieldset>
+<fieldset><legend data-t="qMood"></legend><div class="chips" id="mood"></div></fieldset>
+<fieldset><label class="q" for="change" data-t="qChange"></label><textarea id="change" maxlength="300"></textarea></fieldset>
+<fieldset><label class="q" for="thanks" data-t="qThanks"></label><textarea id="thanks" maxlength="300"></textarea><p class="hint" data-t="thanksHint"></p></fieldset>
+<fieldset><legend data-t="qName"></legend><div class="chips" id="name"></div>
+<input type="text" id="realname" hidden maxlength="60"></fieldset>
+<p class="hint" data-t="preview"></p>
+<div class="msg" id="msgB"></div>
+<p class="err" id="errB" role="alert"></p>
+<button class="go" type="button" id="lineB" data-t="line"></button>
+<div class="alt"><button type="button" id="copyB" data-t="copy"></button><button type="button" id="shareB" data-t="share"></button></div>
+</section>
+
+<p class="foot" data-t="foot"></p>
+</main>
+<script>
+const APPS=["Instagram","Threads","TikTok","YouTube","Facebook","X"];
+const T={
+zh:{
+ lang:"English",course:"成大課程專題",
+ title:"7 天，<b>每天少滑 30 分鐘</b>",
+ p1:"挑一個你最常滑的 App。",
+ p2:"接下來 7 天，那個 App 每天比平常少用 30 分鐘。",
+ p3:"第 7 天回到這裡，填兩個數字，寫幾句話，傳給找你的人。",
+ when:"<b>最晚 12/28（一）開始，最晚 1/4（一）傳回來。</b>這是「第三次工業革命之工程專業技能」的期末專題，結果會做成課堂影片。",
+ tabA:"1　今天：開始",tabB:"2　第 7 天：回報",
+ qApp:"你最常滑哪一個？",qAppB:"你選了哪一個 App？",other:"其他",otherPh:"App 名稱",
+ qBefore:"那個 App 平常一天用幾分鐘？",min:"分鐘",where:"去哪裡看",
+ ios:"<b>iPhone：</b>設定 › 螢幕使用時間 › 查看所有 App 與網站活動（iOS 27 是點「每日平均」）› 週，再點那個 App。圖左右滑可以看前一週。",
+ android:"<b>Android：</b>設定 › 數位健康 › 點圖表，再點那個 App。只看得到每天的話，挑最近幾天抓個平均。",
+ agree:"我已滿 18 歲，沒有修這門課，自願參加，也可以隨時退出。",
+ preview:"會傳出去的內容：",
+ line:"用 LINE 傳給找你的人",copy:"複製文字",share:"用別的 App 傳",copied:"已複製",
+ limit:"讓手機幫你擋（可以不設）",
+ limitBody:"<b>iPhone：</b>設定 › 螢幕使用時間 › App 限制 › 加入限制（iOS 27 是「使用時限」）。<br><b>Android：</b>設定 › 數位健康 › 應用程式計時器。<br>時間設成平常的分鐘數減 30。再把那個 App 的通知關掉，會容易很多。",
+ qB1:"開始前",qB2:"這 7 天",unit:"都是平均一天幾分鐘。開始前的數字在你第一次傳的訊息裡。",
+ qMood:"這 7 天的心情，跟開始前比？",moods:["好很多","好一點","差不多","差一點"],
+ qChange:"有什麼不一樣？",changePh:"例：多出來的時間拿去做什麼",
+ qThanks:"想跟找你的人說什麼？",thanksHint:"如果真的有幫到你，寫一句感謝。沒有幫助也請直接說。",
+ qName:"課堂影片可以放你的名字嗎？分鐘數和你寫的話會放進去。",nameYes:"可以放名字",nameNo:"不要放名字",namePh:"中文名和英文名",
+ foot:"這一頁不會存你填的東西。只有你按了傳送，對方才會看到。",
+ eApp:"還沒選 App。",eMin:"還沒填分鐘數。",eAgree:"請先勾選同意那一格。",eMood:"還沒選心情。",eChange:"請寫一句有什麼不一樣。",eThanks:"請寫一句想說的話。",eName:"請選要不要放名字。",eReal:"請填要放的名字。",
+ A:(o)=>`我參加「7 天，每天少滑 30 分鐘」。\nApp：${o.app}\n平常一天：${o.before} 分鐘\n目標：${o.goal} 分鐘\n開始：${o.start}，第 7 天：${o.end}\n我已滿 18 歲，沒有修這門課，自願參加，也可以隨時退出。\n\n第 7 天點這裡回報：\n${o.url}`,
+ B:(o)=>`「7 天，每天少滑 30 分鐘」回報\n${o.app}：一天 ${o.before} 分鐘 → ${o.after} 分鐘\n心情：${o.mood}\n不一樣的地方：${o.change}\n想說的話：${o.thanks}\n影片：${o.name}`,
+ nameOut:(n)=>`可以放我的名字（${n}）、分鐘數和上面的話`,nameOutNo:"可以放分鐘數和上面的話，不要放名字"
+},
+en:{
+ lang:"中文",course:"NCKU course project",
+ title:"7 days, <b>30 minutes less a day</b>",
+ p1:"Pick the one app you scroll the most.",
+ p2:"For the next 7 days, use that app 30 minutes less a day than usual.",
+ p3:"On day 7, come back here, fill in two numbers, write a few words, and send them to the person who asked you.",
+ when:"<b>Start by Mon, Dec 28. Send your result by Mon, Jan 4.</b> This is the final project of Professional Skills for Engineering the Third Industrial Revolution. The results go into a class video.",
+ tabA:"1  Today: start",tabB:"2  Day 7: result",
+ qApp:"Which app do you scroll the most?",qAppB:"Which app did you pick?",other:"Other",otherPh:"App name",
+ qBefore:"How many minutes a day do you usually spend on it?",min:"minutes",where:"Where to find this",
+ ios:"<b>iPhone:</b> Settings › Screen Time › See All App & Website Activity (on iOS 27, tap Daily Average) › Week, then tap the app. Swipe the chart to see the week before.",
+ android:"<b>Android:</b> Settings › Digital Wellbeing › tap the chart, then tap the app. If you only see single days, take the average of the last few.",
+ agree:"I am 18 or older, I am not taking this course, I join by choice, and I can stop at any time.",
+ preview:"This is what will be sent:",
+ line:"Send it back on LINE",copy:"Copy text",share:"Use another app",copied:"Copied",
+ limit:"Let your phone stop you (optional)",
+ limitBody:"<b>iPhone:</b> Settings › Screen Time › App Limits › Add Limit (on iOS 27, Time Allowances).<br><b>Android:</b> Settings › Digital Wellbeing › App timers.<br>Set it to your usual minutes minus 30. Turning off that app's notifications makes it much easier.",
+ qB1:"Before",qB2:"These 7 days",unit:"Both are average minutes a day. Your number from before is in the first message you sent.",
+ qMood:"How was your mood these 7 days, compared with before?",moods:["Much better","A bit better","About the same","A bit worse"],
+ qChange:"What was different?",changePh:"For example, what you did with the extra time",
+ qThanks:"What would you like to say to the person who asked you?",thanksHint:"If this really helped you, write a sentence of thanks. If it did not help, please say so.",
+ qName:"May we show your name in the class video? Your minutes and your words will be in it.",nameYes:"Yes, show my name",nameNo:"No name, please",namePh:"Your name in English, and in Chinese if you have one",
+ foot:"This page does not store anything you type. Nobody sees it until you send it yourself.",
+ eApp:"Please pick an app.",eMin:"Please fill in the minutes.",eAgree:"Please tick the box to agree first.",eMood:"Please pick how your mood was.",eChange:"Please write what was different.",eThanks:"Please write a sentence to the person who asked you.",eName:"Please choose if we may show your name.",eReal:"Please fill in the name to show.",
+ A:(o)=>`I'm joining "7 days, 30 minutes less a day".\nApp: ${o.app}\nUsual: ${o.before} min a day\nGoal: ${o.goal} min a day\nStart: ${o.start}, day 7: ${o.end}\nI am 18 or older, I am not taking this course, I join by choice, and I can stop at any time.\n\nOn day 7, send your result here:\n${o.url}`,
+ B:(o)=>`"7 days, 30 minutes less a day": my result\n${o.app}: ${o.before} → ${o.after} min a day\nMood: ${o.mood}\nWhat was different: ${o.change}\nWhat I want to say: ${o.thanks}\nVideo: ${o.name}`,
+ nameOut:(n)=>`you may show my name (${n}), my minutes and the words above`,nameOutNo:"you may show my minutes and the words above, without my name"
+}};
+const $=id=>document.getElementById(id), qs=new URLSearchParams(location.hash.slice(1));
+let L=qs.get("l")||((navigator.language||"zh").toLowerCase().startsWith("zh")?"zh":"en"); if(!T[L])L="zh";
+const v={A:null,B:null,mood:null,name:null};
+function chips(box,group,items,on){box.innerHTML="";items.forEach((t,i)=>{const l=document.createElement("label"),r=document.createElement("input"),s=document.createElement("span");r.type="radio";r.name=group;r.checked=v[on]===i;r.onchange=()=>{v[on]=i;after(on);draw()};s.textContent=t;l.append(r,s);box.append(l)})}
+function after(on){if(on==="A"){$("otherA").hidden=v.A!==APPS.length;if(!$("otherA").hidden)$("otherA").focus()}
+ if(on==="B"){$("otherB").hidden=v.B!==APPS.length;if(!$("otherB").hidden)$("otherB").focus()}
+ if(on==="name"){$("realname").hidden=v.name!==0;if(!$("realname").hidden)$("realname").focus()}}
+const app=k=>v[k]===null?"":v[k]===APPS.length?$("other"+k).value.trim():APPS[v[k]];
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return (d.getMonth()+1)+"/"+d.getDate()};
+const num=id=>{const n=parseInt($(id).value,10);return Number.isFinite(n)&&n>=0&&n<=1440?n:null};
+function back(){const p=new URLSearchParams({day:7,l:L,app:app("A"),m:num("before")});return location.href.split(/[?#]/)[0]+"#"+p}
+const clean=s=>s.trim().replace(/\s*\n+\s*/g," ");
+function msg(k){const t=T[L],g="___";
+ if(k==="A"){const b=num("before");return t.A({app:app("A")||g,before:b??g,goal:b===null?g:Math.max(0,b-30),start:day(0),end:day(6),url:app("A")&&b!==null?back():g})}
+ return t.B({app:app("B")||g,before:num("before2")??g,after:num("after")??g,mood:v.mood===null?g:t.moods[v.mood],change:clean($("change").value)||g,thanks:clean($("thanks").value)||g,name:v.name===null?g:v.name===1?t.nameOutNo:t.nameOut(clean($("realname").value)||g)})}
+function err(k){const t=T[L];
+ if(!app(k))return t.eApp;
+ if(k==="A"){if(!num("before"))return t.eMin;if(!$("agree").checked)return t.eAgree;return""}
+ if(!num("before2")||num("after")===null)return t.eMin;
+ if(v.mood===null)return t.eMood;if(!clean($("change").value))return t.eChange;if(!clean($("thanks").value))return t.eThanks;
+ if(v.name===null)return t.eName;if(v.name===0&&!clean($("realname").value))return t.eReal;return""}
+function draw(){["A","B"].forEach(k=>{$("msg"+k).textContent=msg(k);if($("err"+k).textContent)$("err"+k).textContent=err(k)})}
+function ok(k){const e=err(k);$("err"+k).textContent=e;if(e)$("err"+k).scrollIntoView({block:"center"});return !e}
+async function copy(s,b){try{await navigator.clipboard.writeText(s)}catch(e){const a=document.createElement("textarea");a.value=s;document.body.append(a);a.select();document.execCommand("copy");a.remove()}b.textContent=T[L].copied;setTimeout(()=>b.textContent=T[L].copy,1800)}
+["A","B"].forEach(k=>{
+ $("line"+k).onclick=()=>{if(ok(k))location.href="https://line.me/R/share?text="+encodeURIComponent(msg(k))};
+ $("copy"+k).onclick=()=>{if(ok(k))copy(msg(k),$("copy"+k))};
+ if(navigator.share)$("share"+k).onclick=()=>{if(ok(k))navigator.share({text:msg(k)}).catch(()=>{})};else $("share"+k).hidden=true;
+ $("tab"+k).onclick=()=>tab(k)});
+function tab(k){["A","B"].forEach(x=>{$(x).hidden=x!==k;$("tab"+x).setAttribute("aria-selected",x===k)})}
+function lang(){const t=T[L];document.documentElement.lang=L==="zh"?"zh-Hant":"en";document.title=t.title.replace(/<[^>]+>/g,"");
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);document.querySelectorAll("[data-h]").forEach(e=>e.innerHTML=t[e.dataset.h]);
+ $("lang").textContent=t.lang;$("otherA").placeholder=$("otherB").placeholder=t.otherPh;$("change").placeholder=t.changePh;$("realname").placeholder=t.namePh;
+ ["otherA","otherB","realname"].forEach(i=>{$(i).setAttribute("aria-label",$(i).placeholder);$(i).style.marginTop="10px"});
+ chips($("appsA"),"a",[...APPS,t.other],"A");chips($("appsB"),"b",[...APPS,t.other],"B");chips($("mood"),"m",t.moods,"mood");chips($("name"),"n",[t.nameYes,t.nameNo],"name");draw()}
+$("lang").onclick=()=>{L=L==="zh"?"en":"zh";lang()};
+const pa=qs.get("app"),pm=parseInt(qs.get("m"),10);
+if(pa){const i=APPS.indexOf(pa);v.B=i<0?APPS.length:i;if(i<0){$("otherB").hidden=false;$("otherB").value=pa.slice(0,30)}}
+if(pm>0&&pm<=1440)$("before2").value=pm;
+document.addEventListener("input",draw);
+lang();tab(qs.get("day")==="7"?"B":"A");
+</script>
+</body>
+</html>
