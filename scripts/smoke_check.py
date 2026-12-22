@@ -166,7 +166,7 @@ def find_pages(root: pathlib.Path) -> list[str]:
     out = []
     for p in sorted(root.rglob("*.html")):
         rel = p.relative_to(root).as_posix()
-        if rel.startswith("_check") or rel.startswith("_play") or "node_modules" in rel:
+        if rel.startswith("_check") or rel.startswith("_play") or rel.startswith("viewer/"):  # viewer/ holds the sources of the live.html pages
             continue
         out.append(rel)
     return out
@@ -210,7 +210,7 @@ def main() -> int:
         req = urllib.request.Request(f"http://127.0.0.1:{cdp_port}/json/new?about:blank", method="PUT")
         with urllib.request.urlopen(req, timeout=5) as r:
             tab = json.loads(r.read().decode("utf-8"))
-        cdp = CDPClient(tab["webSocketDebuggerUrl"], timeout=30.0)
+        cdp = CDPClient(tab["webSocketDebuggerUrl"], timeout=90.0)
         cdp.send("Page.enable")
         cdp.send("Runtime.enable")
         cdp.send("Log.enable")
@@ -224,7 +224,12 @@ def main() -> int:
                     {"width": vw, "height": vh, "deviceScaleFactor": 1, "mobile": is_mob},
                 )
                 cdp.send("Page.navigate", {"url": url})
-                time.sleep(0.9)
+                deadline = time.time() + 60  # wait for this page itself: a busy machine needs longer than a fixed pause
+                while time.time() < deadline:
+                    time.sleep(0.3)
+                    if cdp.eval_js(f"location.href.startsWith({json.dumps(url)}) && document.readyState === 'complete'"):
+                        break
+                time.sleep(0.6)
                 metrics = cdp.eval_js(
                     """(() => {
                       const overflow = document.documentElement.scrollWidth - window.innerWidth;

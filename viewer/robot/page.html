@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick-up robot + EV3 transport robot · interactive simulation · 取物機器人＋EV3 互動模擬</title>
+<meta name="description" content="Drive an eight-legged pick-up robot with the same single-letter commands the real one used: grip a nut, walk it over, hand it to a line-following EV3, and cut the wireless link to see the 500 ms safety stop.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>/* style */
+.say { margin: 0; padding: 10px 16px 0; font-size: 15px; min-height: 34px; border-top: 1px solid var(--line); }
+.say + .controls { border-top: 0; padding-top: 10px; }
+.pad { display: flex; gap: 14px; flex: 1 1 100%; }
+.pad > div { flex: var(--n) 1 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0 4px; align-content: start; }
+.pad span { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+.pad i { flex: 1; height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--hot) var(--left, 0%), transparent var(--left, 0%)); }
+.pad button { height: 46px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; font-size: 12px; line-height: 1.25; color: var(--muted); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pad b { display: block; font-size: 16px; color: var(--fg); }
+.controls .pad button.down { background: var(--hot); border-color: var(--hot); color: #fff; }
+.pad button.down b { color: inherit; }
+.seg.many button { padding: 6px 10px; }
+@media (prefers-color-scheme: dark) { .controls .pad button.down { color: #1d1d1f; } }
+#route { list-style: none; display: flex; margin: 0 0 8px; padding: 0; font-size: 13px; text-align: center; }
+#route li { flex: 1; position: relative; padding-top: 26px; color: var(--muted); }
+#route li::before { content: ""; position: absolute; left: 50%; top: 3px; width: 12px; height: 12px; margin-left: -8px; border-radius: 50%; border: 2px solid var(--track); background: var(--bg); z-index: 1; }
+#route li + li::after { content: ""; position: absolute; right: 50%; top: 10px; width: 100%; height: 2px; background: var(--track); }
+#route .past::before { background: var(--fg); border-color: var(--fg); }
+#route .past + .past::after, #route .past + .here::after { background: var(--fg); }
+#route .here { color: var(--fg); font-weight: 600; }
+#route .here::before { background: var(--hot); border-color: var(--hot); }
+#chain { display: flex; align-items: center; gap: 6px; font-size: 13px; margin: 0 0 10px; }
+#chain b { font-weight: 400; border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; white-space: nowrap; }
+#chain .lit { border-color: var(--hot); }
+#chain i { flex: 1; height: 1px; background: var(--muted); }
+#chain.cut i.radio { background: none; border-top: 2px dashed var(--hot); height: 0; }
+#log { font: 13px/20px ui-monospace, Consolas, "Cascadia Mono", monospace; height: 100px; overflow: hidden; margin: 0; }
+#log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#log .timeout { color: var(--link); font-weight: 600; }
+#log .stop, #log .boot, #log em { color: var(--muted); font-style: normal; }
+.bar { display: block; width: 84px; height: 5px; border-radius: 3px; background: linear-gradient(to right, var(--track) var(--from, 0%), var(--fg) var(--from, 0%) var(--to, 0%), var(--track) var(--to, 0%)); margin-left: auto; }
+.on .bar { background: linear-gradient(to right, var(--track) var(--from, 0%), var(--hot) var(--from, 0%) var(--to, 0%), var(--track) var(--to, 0%)); }
+.gauges td, .gauges th { vertical-align: middle; }
+.gauges th small { color: var(--muted); font-size: 13px; }
+.gauges td:last-child { width: 74px; }
+.gauges .on td:last-child { color: var(--link); }
+.note { min-height: 21px; }
+.data .note.on { color: var(--link); }
+.leg { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: center; }
+.trims { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 14px; margin-top: 12px; }
+.trims span { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.trims button { border: 1px solid var(--line); border-radius: 8px; background: none; min-width: 34px; min-height: 34px; padding: 0 5px; cursor: pointer; font-size: 14px; }
+.about { max-width: 1720px; border-top: 1px solid var(--line); padding: 26px 24px 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.about h2 { font-size: 16px; line-height: 1.3; margin: 0 0 8px; }
+.about p, .about li { font-size: 14px; color: var(--muted); }
+.about p { margin: 0; }
+.about ul { margin: 0; padding-left: 18px; }
+.about li { margin-bottom: 6px; }
+@media (max-width: 1080px) { .about { grid-template-columns: 1fr; gap: 24px; } }
+@media (max-width: 620px) {
+  .say { min-height: 56px; background: var(--card); font-size: 14px; }
+  .pad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px; }
+  .pad > div { grid-column: span var(--n); gap: 0 6px; }
+  .pad button { height: 52px; }
+  .seg.many { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .seg.many button { border: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); margin: -1px 0 0 -1px; }
+  .tour { order: 0; }
+  .about { padding: 24px 16px 40px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <nav><a href="../">&larr; All demos · 所有作品</a><a href="./">Project page</a></nav>
+  <h1>Eight-legged pick-up robot + EV3 · 八足取物機器人</h1>
+</header>
+<main class="model" style="--bar: 243px">
+  <div class="viewer">
+    <div id="view">
+      <canvas tabindex="0" role="img" aria-label="3D simulation of the pick-up robot, the nut tray and the EV3 transport robot"></canvas>
+      <div class="labels" aria-hidden="true"></div>
+      <p class="hint">Drag to turn it</p>
+      <div class="zoom"><button type="button" data-zoom="0.8" aria-label="Zoom out">−</button><button type="button" data-zoom="1.25" aria-label="Zoom in">+</button></div>
+      <p id="nogl" hidden>This page draws its 3D view with WebGL, and this browser has it turned off or does not support it. Turn on hardware acceleration (or use another browser or device) and reload; the 3D view stays empty until then.</p>
+    </div>
+    <p class="say" data-v="say" aria-live="polite"></p>
+    <div class="controls">
+      <div class="pad" role="group" aria-label="Pad: hold a key to drive">
+        <div style="--n: 4"><span>Walk<i></i></span><button type="button" data-key="F"><b>F</b>Ahead</button><button type="button" data-key="B"><b>B</b>Back</button><button type="button" data-key="L"><b>L</b>Left</button><button type="button" data-key="R"><b>R</b>Right</button></div>
+        <div style="--n: 2"><span>Reach<i></i></span><button type="button" data-key="A"><b>A</b>Out</button><button type="button" data-key="Z"><b>Z</b>In</button></div>
+        <div style="--n: 2"><span>Lift<i></i></span><button type="button" data-key="U"><b>U</b>Up</button><button type="button" data-key="D"><b>D</b>Down</button></div>
+        <div style="--n: 2"><span>Turn<i></i></span><button type="button" data-key="E"><b>E</b>CW</button><button type="button" data-key="Q"><b>Q</b>CCW</button></div>
+        <div style="--n: 2"><span>Gate<i></i></span><button type="button" data-key="G"><b>G</b>Open</button><button type="button" data-key="K"><b>K</b>Shut</button></div>
+        <div style="--n: 3"><span>Claw<i></i></span><button type="button" data-key="O"><b>O</b>Open</button><button type="button" data-key="C"><b>C</b>Close</button><button type="button" data-key="M"><b>M</b>Stop</button></div>
+        <div style="--n: 1"><span>All</span><button type="button" data-key="X"><b>X</b>Stop</button></div>
+      </div>
+      <div class="group" id="views" role="group" aria-label="View">
+        <div class="seg many"><button type="button" data-pick="overview">Overview</button><button type="button" data-pick="gripper">Gripper</button><button type="button" data-pick="electronics">Electronics</button><button type="button" data-pick="arm">Arm</button><button type="button" data-pick="box">Box</button><button type="button" data-pick="legs">Legs</button><button type="button" data-pick="handoff">Hand-off</button><button type="button" data-pick="button">Button</button><button type="button" data-pick="ev3">EV3</button></div>
+      </div>
+      <div class="chips" role="group" aria-label="Show">
+        <button type="button" id="xray">X-ray</button><button type="button" id="trail">Foot path</button><button type="button" id="cut">Cut link</button>
+      </div>
+      <div class="steps" role="group" aria-label="Simulation">
+        <button type="button" id="pause" data-v="pause">Pause</button><button type="button" id="reset">Reset</button>
+      </div>
+      <button type="button" class="tour" id="tour">Play the 44 s tour</button>
+    </div>
+  </div>
+
+  <div class="data">
+    <section>
+      <h2>Where the nut is</h2>
+      <ol id="route"><li>Tray</li><li>Gripper</li><li>Box</li><li>EV3 tray</li><li>Platform</li></ol>
+      <table>
+        <tr><th>M16 nut</th><td class="now" data-v="nut"></td></tr>
+        <tr><th>Next</th><td data-v="next"></td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>Remote link and UNO serial</h2>
+      <div id="chain"><b>Xbox pad</b><i></i><b>Python</b><i class="radio"></i><b>HC-05</b><i></i><b>UNO</b></div>
+      <p>Raw firmware output:</p>
+      <div id="log" role="log" aria-label="Serial output of the UNO" aria-live="off"></div>
+    </section>
+
+    <section>
+      <h2>Arm and gripper</h2>
+      <table class="gauges" id="arm">
+        <tr><th>Lift <small>0–315 mm</small></th><td><i class="bar"></i></td><td data-v="lift"></td></tr>
+        <tr><th>Rotation</th><td><i class="bar"></i></td><td data-v="rot"></td></tr>
+        <tr><th>Reach <small>0–150 mm</small></th><td><i class="bar"></i></td><td data-v="ext"></td></tr>
+        <tr><th>Jaw opening <small>0–68 mm</small></th><td><i class="bar"></i></td><td data-v="jaw"></td></tr>
+        <tr><th>Jaw tips above the floor</th><td></td><td data-v="tip"></td></tr>
+      </table>
+      <p class="note" data-v="stall"></p>
+    </section>
+
+    <section>
+      <h2>UNO outputs</h2>
+      <table class="gauges" id="pins">
+        <tr><th>D5 left legs</th><td><i class="bar"></i></td><td data-v="pwmL"></td></tr>
+        <tr><th>D6 right legs</th><td><i class="bar"></i></td><td data-v="pwmR"></td></tr>
+        <tr><th>D11 lift screw</th><td><i class="bar"></i></td><td data-v="pwmV"></td></tr>
+        <tr><th>D3 arm rotation</th><td><i class="bar"></i></td><td data-v="pwmT"></td></tr>
+        <tr><th>A2 reach, left servo</th><td><i class="bar"></i></td><td data-v="s2"></td></tr>
+        <tr><th>A3 reach, right servo</th><td><i class="bar"></i></td><td data-v="s3"></td></tr>
+        <tr><th>A4 gripper servo</th><td><i class="bar"></i></td><td data-v="s4"></td></tr>
+        <tr><th>A5 gate servo</th><td><i class="bar"></i></td><td data-v="s5"></td></tr>
+      </table>
+      <p>Motors 0–255 PWM through two L298N. The servos are 360° types: 90 is stop.</p>
+    </section>
+
+    <section>
+      <h2>Jansen legs</h2>
+      <div class="leg">
+        <svg id="leg" viewBox="0 0 150 146" role="img" aria-label="One leg's links and the path of its foot"></svg>
+        <table>
+          <tr><th>Left crank</th><td data-v="rpmL"></td></tr>
+          <tr><th>Right crank</th><td data-v="rpmR"></td></tr>
+          <tr><th>Stride per turn</th><td data-v="stride"></td></tr>
+          <tr><th>Speed</th><td data-v="speed"></td></tr>
+          <tr><th>Walked</th><td data-v="walked"></td></tr>
+        </table>
+      </div>
+      <div class="trims"><span>Left PWM <b data-v="walkL"></b><button type="button" data-trim="1" aria-label="Left legs 5 slower">−5</button> <button type="button" data-trim="2" aria-label="Left legs 5 faster">+5</button></span><span>Right PWM <b data-v="walkR"></b><button type="button" data-trim="3" aria-label="Right legs 5 slower">−5</button> <button type="button" data-trim="4" aria-label="Right legs 5 faster">+5</button></span></div>
+    </section>
+
+    <section>
+      <h2>EV3 line follower</h2>
+      <p class="key" style="margin:0 0 6px"><span><i style="background:var(--hot)"></i>Light</span><span><i style="background:var(--partA)"></i>Left power</span><span><i style="background:var(--partB)"></i>Right power</span><span style="margin-left:auto">last 8 s</span></p>
+      <svg id="follow" viewBox="0 0 372 126" role="img" aria-label="Reflected light and motor powers over the last 8 seconds"></svg>
+      <table>
+        <tr><th>State</th><td class="now" data-v="ev3"></td></tr>
+        <tr><th>Reflected light, target 58</th><td data-v="light"></td></tr>
+        <tr><th>Power, left / right</th><td data-v="power"></td></tr>
+        <tr><th>Side ultrasonic, stops below 10 cm</th><td data-v="sonar"></td></tr>
+      </table>
+      <p>steer = (light − 58) × 0.6; left = 35 − steer; right = 35 + steer</p>
+    </section>
+  </div>
+</main>
+<section class="about">
+  <div>
+    <h2>What this is</h2>
+    <p>Two robots that work as a pair, built by a six-person team for the Mechanical Engineering capstone course (ME3173) at National Cheng Kung University. The eight-legged pick-up robot is driven with an Xbox controller: it picks up a nut, drops it into a sloped buffer box, walks to the hand-off point and opens a gate so the nut slides onto the EV3's tray, then presses the EV3's button with its gripper as the start signal. The EV3 transport robot follows the line with one light sensor and stops to unload when its ultrasonic sensor sees the platform.</p>
+  </div>
+  <div>
+    <h2>From the robot's own program and reports</h2>
+    <ul>
+      <li>Command protocol, pin map, PWM and servo values, the 500 ms command timeout and the firmware's printed strings: control.ino (UNO + Sensor Shield V5, HC-05 at 9600 baud).</li>
+      <li>Held buttons resent every 0.25 s, a stop character on release, Start locking the gripper closed, the controller mapping: xbox_hc05_bridge.py.</li>
+      <li>Eight Jansen-linkage legs, three-axis arm, geared gripper, sloped buffer box and outlet gate: project poster and final report; walking motors at 90 rpm: final report.</li>
+      <li>EV3 proportional control (steer = (reflected light − 58) × 0.6), ultrasonic stop at the platform, button start: final report.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Estimated from photos and CAD</h2>
+    <ul>
+      <li>Link lengths: Jansen's original proportions scaled to the leg module in the CAD side view (1 unit = 1.35 mm); the phase of the four cranks; three 1 : 1 gears.</li>
+      <li>Body: side plates, deck heights and sizes, turntable, lift travel 0–315 mm, reach travel 0–150 mm, C-frame and gripper length and opening, 18° box floor, gate length, M16 nut.</li>
+      <li>Speeds: lift 50 mm/s, turntable 45°/s (at PWM 255), continuous servos 60 rpm, rack pinion radius, gripper gear ratio.</li>
+      <li>EV3: body size, base power 35 %, line and board reflectance, sensor position, 35° tray tip, starting when the button is released, stopping back at the start; positions of the field, the line, the platform and the tray stand.</li>
+    </ul>
+  </div>
+</section>
+<script>/* code */</script>
+</body>
+</html>

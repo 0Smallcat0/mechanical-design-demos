@@ -1,12 +1,16 @@
 # Third-party notices
 
-The interactive model pages (`cd11-cycloid-reducer/live.html`, `walking-pick-robot/live.html`, `harmonic-drive/live.html`) are built with the teardown kit by elvarofficial, based on [whaleyxbt/claude-motion](https://github.com/whaleyxbt/claude-motion). Its runtime, page frame and capture tools are used under the MIT License below. Recorded sound samples are CC0.
+- [three.js](https://github.com/mrdoob/three.js) (MIT, text below): built into `cd11-cycloid-reducer/live.html`, `harmonic-drive/live.html` and `walking-pick-robot/live.html`; copies in `printable-stand/vendor/`, `robot-arm-planning/vendor/` and `robot-electronics/vendor/`, with the license file next to the code. `viewer/section.js` follows its clipping-stencil example.
+- [manifold-3d](https://github.com/elalish/manifold) (Apache-2.0): `printable-stand/vendor/`; license file is next to the code.
+
+`harmonic-drive/anatomy.html` follows the isometric interactive SVG approach of [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) (MIT). No code was copied; the page is written from scratch.
+
+The films `cd11-cycloid-reducer/tour.mp4`, `harmonic-drive/tour.mp4` and `walking-pick-robot/tour.mp4` were recorded with an earlier version of these pages, built with the teardown kit by elvarofficial (MIT, based on [whaleyxbt/claude-motion](https://github.com/whaleyxbt/claude-motion)).
 
 ```
-MIT License
+The MIT License
 
-Copyright (c) 2026 elvarofficial
-Copyright (c) 2026 whaleyxbt
+Copyright © 2010-2026 three.js authors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -15,21 +19,14 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 ```
-
-## Other libraries
-
-- [three.js](https://github.com/mrdoob/three.js) (MIT): `robot-arm-planning/vendor/`, `printable-stand/vendor/`; license files are next to the code.
-- [manifold-3d](https://github.com/elalish/manifold) (Apache-2.0): `printable-stand/vendor/`; license file is next to the code.
-
-`harmonic-drive/anatomy.html` follows the isometric interactive SVG approach of [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) (MIT). No code was copied; the page is written from scratch.

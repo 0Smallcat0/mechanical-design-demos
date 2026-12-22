@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SW-100 strain wave gear · Interactive 3D model</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>/* style */</style>
+</head>
+<body>
+<header>
+  <nav><a href="../">&larr; All demos · 所有作品</a><a href="./">Project page</a></nav>
+  <h1>SW-100 strain wave gear · 諧波減速機</h1>
+</header>
+<main class="model" style="--bar: 128px">
+  <div class="viewer">
+    <div id="view">
+      <canvas tabindex="0" role="img" aria-label="3D model of the SW-100 strain wave gear"></canvas>
+      <div class="labels" aria-hidden="true"></div>
+      <p class="hint">Drag to turn it</p>
+      <div class="zoom"><button type="button" data-zoom="0.8" aria-label="Zoom out">−</button><button type="button" data-zoom="1.25" aria-label="Zoom in">+</button></div>
+      <p id="nogl" hidden>This page draws its 3D view with WebGL, and this browser has it turned off or does not support it. Turn on hardware acceleration (or use another browser or device) and reload; the 3D view stays empty until then.</p>
+    </div>
+    <div class="controls">
+      <div class="group" id="views" role="group" aria-label="View">
+        <span>View</span>
+        <div class="seg"><button type="button" data-pick="overview">Overview</button><button type="button" data-pick="face">Face</button><button type="button" data-pick="side">Side</button></div>
+      </div>
+      <div class="chips" role="group" aria-label="Show">
+        <button type="button" id="explode">Explode</button><button type="button" id="section">Cutaway</button><button type="button" id="flex">Flex ×20</button>
+      </div>
+      <button type="button" class="tour" id="tour">Play the 34 s tour</button>
+      <div class="steps" role="group" aria-label="Input">
+        <button type="button" id="pause" data-v="pause">Pause</button><button type="button" id="run">Run 100 turns</button>
+      </div>
+      <div class="ranges beside">
+        <div class="range"><label for="speed">Input speed</label><output for="speed"></output><input type="range" id="speed" min="0" max="3000" step="50"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="data">
+    <section>
+      <h2>Speed and torque</h2>
+      <table>
+        <thead><tr><th></th><th>rpm</th><th>angle</th></tr></thead>
+        <tbody>
+          <tr><th>Input, wave generator</th><td data-v="rin"></td><td data-v="ain"></td></tr>
+          <tr><th>Output, flexspline</th><td class="now" data-v="rout"></td><td class="now" data-v="aout"></td></tr>
+          <tr><th>Ratio</th><td colspan="2">100 : 1</td></tr>
+          <tr><th>Rated output torque</th><td colspan="2" data-v="torque"></td></tr>
+        </tbody>
+      </table>
+      <p>100 input turns = 1 output turn, reversed.</p>
+    </section>
+
+    <section>
+      <h2>Flex wave</h2>
+      <svg id="wave" viewBox="0 0 372 184" role="img" aria-label="The flexspline rim as an ellipse with its major axis"></svg>
+      <p>The teeth mesh at both ends of the major axis. True deflection w₀ = 0.25 mm. <span data-v="scale"></span></p>
+    </section>
+
+    <section>
+      <h2>Bending strain round the rim</h2>
+      <svg id="strain" viewBox="0 0 372 104" role="img" aria-label="Bending strain against the angle round the rim: two full waves"></svg>
+      <table>
+        <tr><th>Peak strain</th><td data-v="strain"></td></tr>
+        <tr><th>Tooth-root stress</th><td data-v="root"></td></tr>
+        <tr><th>Fatigue safety factor</th><td data-v="safety"></td></tr>
+        <tr><th>Smallest tooth gap</th><td data-v="gap"></td></tr>
+      </table>
+    </section>
+  </div>
+</main>
+<script>/* code */</script>
+</body>
+</html>

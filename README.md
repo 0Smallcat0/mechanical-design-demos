@@ -2,9 +2,9 @@
 
 **▶ Open the website (no download, no install): https://0smallcat0.github.io/mechanical-design-demos/**
 
-Runs in any modern browser. The interactive models are built for desktop; on a phone, watch the films on the project pages.
+Runs in any modern browser, on a computer or a phone.
 
-瀏覽器直接開，免安裝；互動模型建議用電腦看。
+瀏覽器直接開，免安裝，電腦和手機都能用。
 
 **Want one for your product? Order on Fiverr:** [mechanical animation](https://www.fiverr.com/lychnis_/create-a-mechanical-animation-showing-how-your-machine-works) · [product renders](https://www.fiverr.com/lychnis_/do-photorealistic-3d-product-rendering-and-exploded-views-from-your-cad) · [CAD model and drawing](https://www.fiverr.com/lychnis_/convert-your-sketch-or-pdf-into-a-3d-cad-model-and-2d-technical-drawing) · [3D viewer for your website](https://www.fiverr.com/lychnis_/build-an-interactive-3d-product-viewer-for-your-website-with-threejs)
 
@@ -24,15 +24,15 @@ How to use:
 
 | Do this | What happens |
 | --- | --- |
-| Just watch | It starts with an automatic tour |
-| Drag with the mouse / scroll | Turn and zoom |
-| **EXPLODE** (bottom right) | Pulls the parts apart so you see every piece |
-| **CUTAWAY** / **GLASS** | Cuts the housing open / makes it see-through |
-| **FORCES** | Shows the force arrows |
-| **PAUSE**, **−15° / +15°** (bottom left) | Stop and turn step by step |
-| **PLAYBACK** slider | Slow down or speed up |
-| **INPUT TORQUE** slider | Load the gearbox harder and watch the forces change |
-| **WHY 11:1?** | Explains the gear ratio |
+| **Play the 41 s tour** | Shows everything once |
+| Drag, **−** / **+** | Turn and zoom |
+| **Explode** | Pulls the parts apart so you see every piece |
+| **Cutaway** / **Glass** | Cuts the housing open / makes it see-through |
+| **Forces** | Shows the force arrows |
+| **Pause**, **−15°** / **+15°** | Stop and turn step by step |
+| **Playback** slider | Slow down or speed up |
+| **Input torque** slider | Load the gearbox harder and watch the forces change |
+| **Why 11 : 1?** | Explains the gear ratio |
 
 The project page also has a 30-second product film, a 41-second tour of the interactive model, photo-style renders, engineering drawings (PDF) and STEP files that open in any CAD program.
 
@@ -86,12 +86,12 @@ University capstone (NCKU Mechanical Engineering, ME3173, six-person team). A wa
 
 | Do this | What happens |
 | --- | --- |
-| Just watch | It plays the whole pick-and-hand-off sequence |
-| Click anywhere, then F / B / L / R | Walk |
+| **Play the 44 s tour** | Plays the whole pick-and-hand-off sequence |
+| Hold F / B / L / R | Walk |
 | U / D, E / Q, A / Z | Arm up/down, rotate, reach |
 | O / C, G / K | Gripper open/close, gate open/close |
-| **Cut link** (top right) | Cuts the wireless link; the robot stops after 500 ms |
-| View buttons: Overview, Gripper, Electronics… (top) | Jump to a camera view |
+| **Cut link** | Cuts the wireless link; the robot stops after 500 ms |
+| View buttons: Overview, Gripper, Electronics… | Jump to a camera view |
 
 The key letters are the same as on the real robot.
 
@@ -115,4 +115,4 @@ Another interactive 3D page, in its own project: [Interactive 3D room: arrange f
 
 ---
 
-The interactive model pages are built with the MIT-licensed teardown kit (based on [claude-motion](https://github.com/whaleyxbt/claude-motion)); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The source of the CD-11, SW-100 and pick-up robot model pages is in [viewer/](viewer/). Third-party libraries: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

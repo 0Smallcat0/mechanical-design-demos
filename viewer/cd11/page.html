@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CD-11 cycloidal reducer · Interactive 3D model</title>
+<meta name="description" content="Single-stage 11:1 cycloidal reducer you can explode, cut open and load: live ring-pin forces, Hertz contact stress, bearing life and a WHY 11:1 demo, all from the design's own analysis.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>/* style */
+.on-part { fill: #fff !important; font-weight: 600; }
+.side-by { display: grid; grid-template-columns: 88px 1fr; gap: 20px; align-items: center; }
+.side-by p { margin: 0; }
+.dials { display: grid; grid-template-columns: 206px 1fr; gap: 28px; align-items: center; margin: 14px 0 10px; }
+.dials dl { margin: 0; font-size: 13px; color: var(--muted); }
+.dials dd { margin: 0 0 4px; font-size: 18px; font-weight: 600; line-height: 1.2; color: var(--fg); }
+#why { margin-top: 14px; }
+#why .count { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 4px; font-size: 13px; color: var(--muted); }
+#why .count b.now { color: var(--link); }
+#why .count b { display: block; font-size: 21px; line-height: 1.2; }
+#why ol { margin: 10px 0 0; padding-left: 20px; font-size: 14px; }
+#why li { margin-bottom: 6px; }
+#why li span { display: block; color: var(--muted); font-size: 13px; }
+#lobe { max-width: 300px; margin: 0 auto; }
+</style>
+</head>
+<body>
+<header>
+  <nav><a href="../">&larr; All demos · 所有作品</a><a href="./">Project page</a></nav>
+  <h1>CD-11 cycloidal reducer · 擺線減速機</h1>
+</header>
+<main class="model">
+  <div class="viewer">
+    <div id="view">
+      <canvas tabindex="0" role="img" aria-label="3D model of the CD-11 cycloidal reducer"></canvas>
+      <div class="labels" aria-hidden="true"></div>
+      <p class="scale">Contact force on disc A<br>0 <i></i> 140 N</p>
+      <p class="hint">Drag to turn it</p>
+      <div class="zoom"><button type="button" data-zoom="0.8" aria-label="Zoom out">−</button><button type="button" data-zoom="1.25" aria-label="Zoom in">+</button></div>
+      <p id="nogl" hidden>This page draws its 3D view with WebGL, and this browser has it turned off or does not support it. Turn on hardware acceleration (or use another browser or device) and reload; the 3D view stays empty until then.</p>
+    </div>
+    <div class="controls">
+      <div class="group" id="views" role="group" aria-label="View">
+        <span>View</span>
+        <div class="seg"><button type="button" data-pick="overview">Overview</button><button type="button" data-pick="face">Face</button><button type="button" data-pick="side">Side</button><button type="button" data-pick="close">Close-up</button></div>
+      </div>
+      <div class="group" id="housing" role="group" aria-label="Housing">
+        <span>Housing</span>
+        <div class="seg"><button type="button" data-pick="solid">Solid</button><button type="button" data-pick="glass">Glass</button><button type="button" data-pick="section">Cutaway</button></div>
+      </div>
+      <button type="button" class="tour" id="tour">Play the 41 s tour</button>
+      <div class="chips" role="group" aria-label="Show">
+        <button type="button" id="explode">Explode</button><button type="button" id="forces">Forces</button><button type="button" id="discB">Disc B</button><button type="button" id="labels">Labels</button>
+      </div>
+      <div class="steps" role="group" aria-label="Crank">
+        <button type="button" id="pause" data-v="pause">Pause</button><button type="button" id="back" aria-label="Turn the crank back 15 degrees">−15°</button><button type="button" id="ahead" aria-label="Turn the crank on 15 degrees">+15°</button>
+      </div>
+      <div class="ranges">
+        <div class="range"><label for="play">Playback</label><output for="play"></output><input type="range" id="play" min="0" max="1" step="0.001"></div>
+        <div class="range"><label for="torque">Input torque</label><output for="torque"></output><input type="range" id="torque" min="0.2" max="2" step="0.05"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="data">
+    <section>
+      <h2>Speed and torque</h2>
+      <table>
+        <thead><tr><th></th><th>rpm</th><th>N·m</th></tr></thead>
+        <tbody>
+          <tr><th>Input, eccentric shaft</th><td>3,000</td><td data-v="tin"></td></tr>
+          <tr><th>Output, flange</th><td>272.7</td><td class="now" data-v="tout"></td></tr>
+          <tr><th>Ratio</th><td colspan="2">11 : 1</td></tr>
+          <tr><th>Efficiency</th><td colspan="2">0.9</td></tr>
+        </tbody>
+      </table>
+      <div class="dials">
+        <svg id="dials" viewBox="0 0 206 110" role="img" aria-label="The input dial and the output dial turn opposite ways"></svg>
+        <dl><dt>Turns in</dt><dd data-v="turns-in"></dd><dt>Turns out</dt><dd class="now" data-v="turns-out"></dd></dl>
+      </div>
+      <button type="button" class="more" id="why-open" aria-expanded="false" aria-controls="why">Why 11 : 1?</button>
+      <div id="why" hidden>
+        <svg id="lobe" viewBox="0 0 300 300" role="img" aria-label="Disc A in its ring of pins with one lobe marked, seen from the input end"></svg>
+        <div class="count"><div>Crank turns<b data-v="why-turns"></b></div><div>Disc turned<b class="now" data-v="why-deg"></b></div><div>Lobes back<b data-v="why-lobes"></b></div></div>
+        <ol>
+          <li>12 pins, 11 lobes. The disc is one tooth short of the ring.</li>
+          <li>One crank turn rolls the disc once round the ring; it lands one lobe back, 32.7°.</li>
+          <li>11 crank turns make 1 output turn, the other way round: 11 / (12 − 11) = 11.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>Load on each ring pin</h2>
+      <p class="key"><span><i style="background:linear-gradient(90deg,#f2b632,#c2410c)"></i>Disc A, darker = more load</span><span><i style="background:var(--partB)"></i>Disc B</span><span style="margin-left:auto">N, by pin</span></p>
+      <svg id="pins" viewBox="0 0 372 162" role="img" aria-label="Bar chart of the force on each of the 12 ring pins"></svg>
+      <table>
+        <tr><th>Highest pin force, disc A</th><td class="now" data-v="pin"></td></tr>
+        <tr><th>Pins in contact</th><td data-v="contact"></td></tr>
+        <tr><th>Hertz contact stress</th><td data-v="hertz"></td></tr>
+        <tr><th>Highest over one turn</th><td data-v="hertz-peak"></td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>Bearing 6804</h2>
+      <table>
+        <tr><th>Radial load now</th><td data-v="bearing"></td></tr>
+        <tr><th>Peak over one turn</th><td data-v="bearing-peak"></td></tr>
+        <tr><th>L10h life at the peak load</th><td class="now" data-v="life"></td></tr>
+      </table>
+      <p>The part with the shortest life; a needle bearing is recommended.</p>
+    </section>
+
+    <section>
+      <h2>Output pins</h2>
+      <div class="side-by">
+        <svg id="outpins" viewBox="0 0 88 88" role="img" aria-label="The six output pins, larger where the force is higher"></svg>
+        <table>
+          <tr><th>Highest force now</th><td data-v="outpin"></td></tr>
+          <tr><th>Bending stress</th><td data-v="bending"></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Two discs, half a turn apart</h2>
+      <div class="side-by">
+        <svg id="centres" viewBox="0 0 88 88" role="img" aria-label="The centres of disc A and disc B on opposite sides of the axis"></svg>
+        <p>Both disc centres orbit the axis at e = 1.5 mm, 180° apart, so the radial forces largely cancel.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<script>/* code */</script>
+</body>
+</html>
