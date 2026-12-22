@@ -1,6 +1,7 @@
 # mechanical-design-demos
 
 - No drive-by refactors, renames or cleanups: change only what the task needs. Review the diff, not only the summary.
+- Owner decision, 2026-11-11, his word: 「拿掉」. `robot-arm-planning/`, `inverted-pendulum-control/` and `mobile-robot-localization/` are not listed on the home page or in README.md. Their files stay and direct URLs work; being unlinked is intended, not an audit finding. (Commit a10cbb6 put them back on 2026-12-12 by mistake; removed again 2026-12-22.) `scripts/smoke_check.py` fails if either file links to them.
 - Done means you actually ran the tests or opened the page and looked at it. A run that executes nothing (zero tests matched, page never opened) is not evidence.
 - Pages under `*/live.html` and `*/index.html` open straight from disk or GitHub Pages; check them in a browser (console clean) before saying done.
 - Tests: `cd mobile-robot-localization && npm test`; `node robot-arm-planning/tests/test.mjs`; multi-viewport browser smoke test: `python -X utf8 scripts/smoke_check.py` (desktop 1280x720 + mobile 390x844, checks console/page errors, broken images, overflow, interactive clicks).

@@ -31,6 +31,8 @@ import urllib.request
 CHROME_EXE = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 ROOT = pathlib.Path(r"D:\_ai\demos")
 VIEWPORTS = [("desktop", 1280, 720, False), ("mobile", 390, 844, True)]
+# Owner took these off the home page and README (2026-11-11, see CLAUDE.md); the folders stay.
+UNLISTED = ("robot-arm-planning", "inverted-pendulum-control", "mobile-robot-localization")
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -178,6 +180,9 @@ def main() -> int:
     proc = None
     failures: list[str] = []
     warnings: list[str] = []
+    for name in ("index.html", "README.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        failures += [f"FAIL {name}: links to unlisted {d}" for d in UNLISTED if d in text]
     try:
         proc = subprocess.Popen(
             [
