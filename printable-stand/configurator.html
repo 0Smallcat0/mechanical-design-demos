@@ -77,7 +77,7 @@
 <div class="view">
   <canvas id="c"></canvas>
   <div class="busy" id="busy"></div>
-  <div class="hud" id="hud">Drag to orbit · scroll to zoom</div>
+  <div class="hud" id="hud">Drag to orbit · scroll or pinch to zoom</div>
 </div>
 </div>
 
@@ -215,7 +215,7 @@ function report(a, d, ms) {
     ['Stand width', `${d.W} mm, ${d.n} hinge knuckles`],
     ['Legs', `front ${d.LF.toFixed(0)} mm · rear ${d.LR.toFixed(0)} mm, opening ${d.psi}°`],
   ].map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
-  document.getElementById('hud').textContent = `Rebuilt in ${ms.toFixed(0)} ms · drag to orbit · scroll to zoom`;
+  document.getElementById('hud').textContent = `Rebuilt in ${ms.toFixed(0)} ms · drag to orbit · scroll or pinch to zoom`;
   window.__last = { a, d, ms };   // for automated checks
 }
 

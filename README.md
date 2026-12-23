@@ -12,7 +12,7 @@ Runs in any modern browser, on a computer or a phone.
 
 ## CD-11 cycloidal reducer · CD-11 擺線減速機
 
-[![CD-11 cycloidal reducer with the front cover off, showing the cycloid disc and ring pins](cd11-cycloid-reducer/renders/render_open.png)](https://0smallcat0.github.io/mechanical-design-demos/cd11-cycloid-reducer/live.html)
+[![CD-11 cycloidal reducer with the front cover off, showing the cycloid disc and ring pins](cd11-cycloid-reducer/renders/render_open.jpg)](https://0smallcat0.github.io/mechanical-design-demos/cd11-cycloid-reducer/live.html)
 
 **▶ [Open the 3D model · 打開 3D 模型](https://0smallcat0.github.io/mechanical-design-demos/cd11-cycloid-reducer/live.html)**  ·  [Project page with video, drawings and CAD files · 專案頁（影片、工程圖、CAD 檔）](https://0smallcat0.github.io/mechanical-design-demos/cd11-cycloid-reducer/)
 

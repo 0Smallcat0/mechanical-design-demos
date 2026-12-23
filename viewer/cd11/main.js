@@ -121,7 +121,7 @@ const act = {
     if (open) {
       // look straight at the discs, through the housing if it is closed
       st.before = {view: st.view, cut: st.cut};
-      if (st.cut === 'solid') st.cut = 'glass';
+      st.cut = 'glass';
       st.explode = false;
       act.view('face');
       st.th0 = st.th;

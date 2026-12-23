@@ -335,7 +335,7 @@ function buildRobot() {
   const rm = cyl(0.0125, 0.045, rotMat, 18);
   rm.position.set(ax - 0.084, y2 - 0.0225, az);
   root.add(rm);
-  const pin = new THREE.Mesh(gearGeo(10, 0.009, 0.006), MAT.black);
+  const pin = new THREE.Mesh(gearGeo(9, 0.009, 0.006), MAT.black);
   pin.rotation.x = Math.PI / 2;
   pin.position.set(ax - 0.084, y2 + 0.016, az);
   root.add(pin);
@@ -344,7 +344,7 @@ function buildRobot() {
   arm.position.set(ax, y2, az);
   root.add(arm);
   out.arm = arm;
-  const ring = new THREE.Mesh(gearGeo(72, 0.075, 0.008, 0.06), MAT.black);
+  const ring = new THREE.Mesh(gearGeo(75, 0.075, 0.008, 0.06), MAT.black);
   ring.rotation.x = Math.PI / 2;
   ring.position.y = 0.016;
   arm.add(ring);

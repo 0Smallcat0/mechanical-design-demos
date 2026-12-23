@@ -2,8 +2,9 @@
 // on +z (input end z < 0, output end z > 0), crank angle 0 with the eccentric toward +x (reducer.py's frame).
 // One input: the crank angle th (degrees). Disc A's centre sits at e(cos th, sin th) and turns -th/(N-1); disc B sits
 // opposite at -e and its profile carries an extra 180/(N-1) degrees; the output flange turns with the discs.
-// Loads come from data.json, which tools/export_data.py writes by calling analysis.py itself (ring_pin_forces,
-// output_pin_forces, the bearing balance) every crank degree, so nothing here re-derives a force on its own.
+// Loads: the ring-pin table in data.json is written by analysis.py (ring_pin_forces) every crank degree and repeats each
+// crank turn. The output pins ride on the flange, so their forces repeat only with the output; they and the bearing
+// balance are analysis.py's formulas written out below, and the cycle's extremes are its own numbers.
 import DATA from './data.json';
 
 export const P = DATA.params;
@@ -92,24 +93,31 @@ export function pinLoads(th, tin = RATED_T) {
   }
   return out;
 }
-/** output pin forces on disc A (N), per pin */
+/**
+ * Output pin forces on disc A (N), per pin: analysis.py's output_pin_forces. A pin in its hole (2e larger) can push the
+ * disc only along the line of eccentricity, so its moment arm about the disc centre is RW sin(pin angle - th); the pins
+ * ride on the flange, which has turned -th/Z.
+ */
 export function outPinLoads(th, tin = RATED_T) {
-  const u = mod(th, 360);
-  const i = Math.floor(u);
-  const j = (i + 1) % 360;
-  const f = u - i;
-  const k = tin / RATED_T;
-  return DATA.outpins[i].map((v, n) => (lerp(v, DATA.outpins[j][n], f) / 10) * k);
+  const TA = tin * Z * P.efficiency * SHARE_A * 1000; // disc A's share of the output torque, N mm
+  const arm = Array.from({length: NW}, (_, k) => Math.max(0, RW * Math.sin((2 * Math.PI * k) / NW - (th + th / Z) * D2R)));
+  const sum = arm.reduce((a, m) => a + m * m, 0);
+  return arm.map((m) => (TA * m) / sum);
 }
-/** disc A bearing radial load (N) */
+/** disc A bearing radial load (N): what is left of the pin forces when the disc is in balance (analysis.py's bearing_force) */
 export function bearingLoad(th, tin = RATED_T) {
-  const u = mod(th, 360);
-  const i = Math.floor(u);
-  const j = (i + 1) % 360;
-  return (lerp(DATA.bearing[i], DATA.bearing[j], u - i) / 100) * (tin / RATED_T);
+  const out = outPinLoads(th, tin).reduce((a, f) => a + f, 0);
+  let x = out * Math.cos(th * D2R);
+  let y = out * Math.sin(th * D2R);
+  for (let k = 0; k < N; k++) {
+    const {F, n} = pinA(th, k);
+    x += F * (tin / RATED_T) * Math.cos(n);
+    y += F * (tin / RATED_T) * Math.sin(n);
+  }
+  return Math.hypot(x, y);
 }
-const BMAX = Math.max(...DATA.bearing) / 100;
-const BMIN = Math.min(...DATA.bearing) / 100;
+const BMAX = SUM.bearing_load_max_N;
+const BMIN = SUM.bearing_load_min_N;
 export const BEARING_RANGE = [BMIN, BMAX];
 /** L10h of the 6804 at input torque tin and input speed rpm, analysis.py's formula on the cycle's peak load */
 export function l10h(tin = RATED_T, rpm = RPM_IN) {
@@ -135,6 +143,6 @@ export const CYCLE = (() => {
     nMin = Math.min(nMin, n);
     nMax = Math.max(nMax, n);
   }
-  const oMax = Math.max(...DATA.outpins.flat()) / 10;
+  const oMax = SUM.F_out_pin_max_N;
   return {fMax, fMin, pMax, nMin, nMax, oMax, bMin: BMIN, bMax: BMAX};
 })();

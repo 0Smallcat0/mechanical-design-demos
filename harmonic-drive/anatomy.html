@@ -81,6 +81,8 @@ function geom(id, wg) {
 }
 
 const svg = document.getElementById("iso");
+const PHONE = innerWidth < 600;
+if (PHONE) document.getElementById("iso").setAttribute("viewBox", "90 0 760 760"); // room for larger labels right of the parts
 const exEl = document.getElementById("ex"), cutEl = document.getElementById("cut"), spinEl = document.getElementById("spin");
 let wg = 0.4, sel = null;
 
@@ -149,9 +151,9 @@ function render() {
       el("line", { x1: f(a[0]), y1: f(a[1]), x2: f(b[0]), y2: f(b[1]), stroke: "#fff", "stroke-width": 2, "stroke-opacity": 0.85 }, grp);
     }
     grp.addEventListener("click", () => select(sel === p.id ? null : p.id));
-    const lz = zb + (p.id === "fs" ? 17 : p.id === "wg" ? 16 : 3), q = proj(40, 0, lz), lx = Math.min(q[0] + 14, 440);
+    const lz = zb + (p.id === "fs" ? 17 : p.id === "wg" ? 16 : 3), q = proj(40, 0, lz), lx = PHONE ? 530 : Math.min(q[0] + 14, 440);
     el("line", { x1: f(q[0] - 4), y1: f(q[1]), x2: f(lx - 3), y2: f(q[1]), stroke: p.color, "stroke-width": 2 }, grp);
-    el("text", { x: f(lx), y: f(q[1] + 5), "font-size": 14, fill: "currentColor" }, grp).textContent = p.name;
+    el("text", { x: f(lx), y: f(q[1] + 5), "font-size": PHONE ? 24 : 14, fill: "currentColor" }, grp).textContent = p.name;
   }
 }
 

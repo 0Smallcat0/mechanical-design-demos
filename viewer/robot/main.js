@@ -325,7 +325,7 @@ function numbers() {
         row.className = r.kind;
         const count = document.createElement('em');
         if (r.n > 1) count.textContent = ` ×${r.n}`;
-        row.append(r.ch ? `[ESP32] ${r.ch} ${r.text}` : r.text, count);
+        row.append(r.ch ? `[BT] ${r.ch} ${r.text}` : r.text, count);
         return row;
       }),
     );
