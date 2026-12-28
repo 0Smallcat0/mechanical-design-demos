@@ -6,7 +6,7 @@ captures JS exceptions / console errors / broken images / horizontal overflow, c
 and always terminates the temporary headless Chrome process tree cleanly.
 
 Usage:
-  python -X utf8 D:\_ai\demos\scripts\smoke_check.py
+  python -X utf8 D:\_ai\demos\scripts\smoke_check.py [1/2]     (1/2 and 2/2: one half each, to run at the same time)
 """
 from __future__ import annotations
 
@@ -174,6 +174,9 @@ def find_pages(root: pathlib.Path) -> list[str]:
 
 def main() -> int:
     pages = find_pages(ROOT)
+    if len(sys.argv) > 1:
+        part, parts = map(int, sys.argv[1].split("/"))
+        pages = pages[part - 1::parts]
     httpd, http_port = start_server(ROOT)
     cdp_port = pick_free_port()
     prof_dir = tempfile.mkdtemp(prefix="demos_smoke_cdp_")

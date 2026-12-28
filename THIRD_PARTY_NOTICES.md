@@ -10,6 +10,9 @@ The pages and images in `samples/` are made from the public CAD of other makers,
 - `samples/minino/`: Electronic Cats, [ElectronicCats/Minino](https://github.com/ElectronicCats/Minino/tree/4171842), CERN-OHL-1.2.
 - `samples/kiisu/`: RainWalker, [kiisu-io/kiisu4](https://github.com/kiisu-io/kiisu4/tree/ee03b1a), CERN-OHL-S-2.0; six keys added, optional headers and SMA socket left out.
 - `samples/scanlight/`: jackw01, [jackw01/scanlight](https://github.com/jackw01/scanlight/tree/62fe7c1), CERN-OHL-W-2.0.
+- `samples/nodi-lr/`: Semtronik, [semtronik/nodi-hardware](https://github.com/semtronik/nodi-hardware/tree/60dfe59), CERN-OHL-S-2.0; converted 29 December 2026; display, battery, antenna, cables and screws added, screens from the maker's product page.
+- `samples/psu-ext/`: MaxEELabs, [PSU-Ext-Org/psu-ext-hardware](https://github.com/PSU-Ext-Org/psu-ext-hardware/tree/934ff07), CERN-OHL-S-2.0; converted 29 December 2026; terminals, nuts, screws and test leads added, UART header and the maker's logo left out. Component models from the [KiCad library](https://gitlab.com/kicad/libraries/kicad-packages3D) and SnapMagic, CC-BY-SA-4.0.
+- `samples/kvm-go/`: Openterface (TechxArtisan), [TechxArtisanStudio/Openterface_KVM-GO_Hardware](https://github.com/TechxArtisanStudio/Openterface_KVM-GO_Hardware/tree/37fd92d), hardware CERN-OHL-S-2.0, print taken from the assembly drawing, CC BY-SA 4.0; converted 29 December 2026; screws, lanyard and memory card added.
 
 `harmonic-drive/anatomy.html` follows the isometric interactive SVG approach of [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) (MIT). No code was copied; the page is written from scratch.
 
